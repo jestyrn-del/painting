@@ -114,7 +114,7 @@
 /* =========================
    MOBILE - DEVELOPMENT PAGE
 ========================= */
-@media (aspect-ratio < 2/1) {
+@media (aspect-ratio < 1) {
     .development-page {
         min-height: 100vh;
     }
