@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation  } from "react-router-dom";
 
 import './Header.css';
 
@@ -408,6 +408,9 @@ export function Header() {
 
   const navigationRef = useRef<HTMLDivElement>(null);
 
+  const location = useLocation();
+  const scrollFrameRef = useRef<number>(0);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [direction, setDirection] = useState("Окраска");
   const [equipmentType, setEquipmentType] = useState("");
@@ -435,6 +438,31 @@ export function Header() {
       return next.slice(0, level + 1);
     });
   };
+
+  // Переход к секции после открытия главной страницы
+  useEffect(() => {
+    if (location.pathname !== "/" || !location.hash) return;
+
+    const targetId = decodeURIComponent(location.hash.slice(1));
+
+    const frame = requestAnimationFrame(() => {
+      const secondFrame = requestAnimationFrame(() => {
+        document.getElementById(targetId)?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
+
+      // Сохраняем ID второго кадра для очистки
+      scrollFrameRef.current = secondFrame;
+    });
+
+    scrollFrameRef.current = frame;
+
+    return () => {
+      cancelAnimationFrame(scrollFrameRef.current);
+    };
+  }, [location.pathname, location.hash]);
 
   // Закрытие при клике за пределами навигации
   useEffect(() => {
@@ -504,8 +532,25 @@ export function Header() {
                   ) : (
                     <Link
                       className="header-nav-link"
-                      to={item.href ?? "/development"}
-                      onClick={closeMenu}
+                      to={
+                        item.href?.startsWith("#")
+                          ? `/${item.href}`
+                          : item.href ?? "/development"
+                      }
+                      onClick={(event) => {
+                        closeMenu();
+
+                        if (item.href?.startsWith("#") && location.pathname === "/") {
+                          event.preventDefault();
+
+                          const targetId = item.href.slice(1);
+
+                          document.getElementById(targetId)?.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start",
+                          });
+                        }
+                      }}
                     >
                       {item.title}
                     </Link>

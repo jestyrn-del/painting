@@ -69,8 +69,8 @@
 }
 
 .text-link img {
-    width: 1.82vw;
-    height: 2.82vh;
+    width: 4vh;
+    height: 3vh;
     background: transparent;
 }
 
@@ -705,10 +705,10 @@
 }
 
 .services-catalog-quote img {
-    width: 1.8vw;
-    height: 2.78vh;
-    flex: 0 0 auto;
+    width: 4vh;
+    height: 3vh;
     background: transparent;
+    flex: 0 0 auto;
 }
 
 .services-catalog-tabs button:focus-visible,
@@ -868,6 +868,10 @@
 .production-gallery-item:nth-child(10) {
     grid-column: 10 / span 3;
     grid-row: 4;
+}
+
+.production-gallery-control {
+    display: none;
 }
 
 .production-actions {
@@ -2213,6 +2217,85 @@
         overflow: hidden;
     }
 
+    /* Gallery slider */
+    .production-gallery-slider {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .production-gallery {
+        display: flex;
+        flex-direction: row;
+        gap: 2vh;
+
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        scroll-behavior: smooth;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .production-gallery::-webkit-scrollbar {
+        display: none;
+    }
+
+    .production-gallery-item {
+        flex: 0 0 100%;
+        width: 100%;
+        height: 35vh;
+        min-height: 35vh;
+
+        overflow: hidden;
+        scroll-snap-align: start;
+    }
+
+    .production-gallery-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .production-gallery-control {
+        position: absolute;
+        z-index: 2;
+        top: 50%;
+        transform: translateY(-50%);
+
+        display: grid;
+        place-items: center;
+
+        width: 5vh;
+        height: 5vh;
+        padding: 0;
+
+        border: none;
+        border-radius: 50%;
+        background: #fff;
+        cursor: pointer;
+    }
+
+    .production-gallery-control img {
+        width: 40%;
+        height: 40%;
+        object-fit: contain;
+    }
+
+    .production-gallery-control.blog-carousel-control--previous {
+        left: -1vw;
+    }
+
+    .production-gallery-control.blog-carousel-control--previous img {
+        transform: rotate(180deg);
+    }
+
+    .production-gallery-control.blog-carousel-control--next {
+        right: -1vw;
+    }
+
     /* Actions */
     .production-actions {
         gap: 2vh;
@@ -2516,7 +2599,7 @@
     }
 
     .messangers-logo {
-        display: flex;
+        display: none;
         flex-direction: row;
         gap: 1vh;
         width: 8vh;

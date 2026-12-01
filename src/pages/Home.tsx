@@ -19,6 +19,7 @@ import RightArrow from '../../public/Assets/Common-Right-Arrow.svg';
 import RightArrowDark from '../../public/Assets/Common-Right-Arrow-Dark.svg';
 
 import MaxMessanger from '../../public/Assets/Common-max.svg';
+import VkontacteMessanger from '../../public/Assets/Common-vkontacte.svg';
 import TelegramMessanger from '../../public/Assets/Common-telegram.svg';
 
 // Hero imports
@@ -243,6 +244,7 @@ function Hero() {
             <div className="messangers-logo">
               <img src={TelegramMessanger}/>
               <img src={MaxMessanger}/>
+              <img src={VkontacteMessanger}/>
             </div>
           </div>
 
@@ -787,6 +789,28 @@ function Production() {
     { src: assetUrl("Assets/aio-image-10.svg"), alt: "Окрашенные металлические детали" },
   ];
 
+  const productionTrackRef = useRef<HTMLDivElement>(null);
+
+  const scrollProduction = (direction: number) => {
+    const track = productionTrackRef.current;
+
+    if (!track) return;
+
+    const slide = track.querySelector<HTMLElement>(
+      ".production-gallery-item"
+    );
+
+    if (!slide) return;
+
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    const slideWidth = slide.offsetWidth + gap;
+
+    track.scrollBy({
+      left: direction * slideWidth,
+      behavior: "smooth",
+    });
+  };
+
   const clientLogos = [
     { name: "Аскона", src: assetUrl("Assets/logo-1.svg") },
     { name: "Corax", src: assetUrl("Assets/logo-2.svg") },
@@ -831,12 +855,34 @@ function Production() {
           ))}
         </div>
 
-        <div className="production-gallery" id="production-gallery">
-          {productionPhotos.map((photo) => (
-            <div className="production-gallery-item" key={photo.src}>
-              <img src={photo.src} alt={photo.alt} />
-            </div>
-          ))}
+        <div className="production-gallery-slider">
+          <button
+            className="blog-carousel-control blog-carousel-control--previous"
+            type="button"
+            onClick={() => scrollProduction(-1)}
+          >
+            <img src={RightArrowDark} alt="" />
+          </button>
+
+          <div
+            className="production-gallery"
+            id="production-gallery"
+            ref={productionTrackRef}
+          >
+            {productionPhotos.map((photo) => (
+              <div className="production-gallery-item" key={photo.src}>
+                <img src={photo.src} alt={photo.alt} />
+              </div>
+            ))}
+          </div>
+
+          <button
+            className="blog-carousel-control blog-carousel-control--next"
+            type="button"
+            onClick={() => scrollProduction(1)}
+          >
+            <img src={RightArrowDark} alt="" />
+          </button>
         </div>
 
         <div className="production-actions">
@@ -1231,6 +1277,7 @@ function Footer() {
               <div className="messangers-logo">
                 <img src={TelegramMessanger}/>
                 <img src={MaxMessanger}/>
+                <img src={VkontacteMessanger}/>
               </div>
             </div>
         </div>
