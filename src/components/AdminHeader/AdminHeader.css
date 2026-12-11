@@ -1,0 +1,173 @@
+.admin-header {
+  position: relative;
+  z-index: 10;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+
+  width: 100%;
+  min-height: 5vh;
+  margin: 0 auto;
+
+  gap: 4vh;
+}
+
+/* Левая часть */
+.admin-header-left {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-end;
+  gap: 2vh;
+}
+
+.admin-header-logo {
+  display: flex;
+  flex: 0 0 7vh;
+  align-items: center;
+  justify-content: center;
+
+  width: 7vh;
+  height: 5vh;
+
+  background: var(--white);
+  border-radius: 0.5vw;
+}
+
+.admin-header-logo img {
+  display: block;
+  width: 4vh;
+  height: 4vh;
+  object-fit: contain;
+}
+
+/* Навигация */
+.admin-header-nav {
+  display: flex;
+  align-items: center;
+  gap: 3vw;
+
+  height: 5vh;
+  padding: 0 2vw;
+
+  background: var(--white);
+  border-radius: 0.5vw;
+}
+
+.admin-header-nav a {
+  color: var(--ink);
+
+  font-size: 1.7vh;
+  font-weight: 400;
+
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition: color 0.2s ease;
+}
+
+.admin-header-nav a:hover,
+.admin-header-nav a.active {
+  color: var(--orange);
+  font-weight: 600;
+}
+
+/* Поиск */
+.admin-header-search {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+
+  min-width: 22vw;
+  height: 5vh;
+  padding: 0 2vh 0 1vh;
+
+  background: var(--white);
+  border-radius: 0.5vw;
+}
+
+.admin-header-search-icon {
+  color: var(--navy);
+}
+
+.admin-header-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: var(--navy);
+  font-size: 1.7vh;
+  font-weight: 500;
+}
+
+.admin-header-search input::placeholder {
+  color: var(--navy);
+  opacity: 0.6;
+}
+
+/* Правая часть */
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2vh;
+
+  height: 5vh;
+}
+
+/* Кнопка */
+.admin-header-call-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  height: 5vh;
+  padding: 0 1.5vh;
+
+  border: none;
+  border-radius: 0.5vw;
+
+  background: var(--orange);
+  color: var(--navy);
+
+  font-size: 1.5vh;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.admin-header-call-button:hover {
+  background: var(--orange-hover);
+}
+
+/* Профиль */
+.admin-header-profile {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+
+  height: 5vh;
+  padding: 0 2vh;
+
+  border-radius: 0.5vw;
+  background: var(--white);
+
+  color: var(--navy);
+  font-size: 1.5vh;
+  font-weight: 500;
+
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-header-profile img {
+  display: block;
+
+  width: 2.5vh;
+  height: 2.5vh;
+  object-fit: contain;
+}

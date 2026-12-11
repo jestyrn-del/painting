@@ -1,0 +1,50 @@
+
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="2.33301" width="12" height="12" rx="3.33333" stroke="currentColor"/>
+  <path
+    d="M2 5.66634H14"
+    stroke="currentColor"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M10.9993 1.33301V3.33301"
+    stroke="currentColor"
+    stroke-linecap="round"
+  />
+  <path
+    d="M4.99935 1.33301V3.33301"
+    stroke="currentColor"
+    stroke-linecap="round"
+  />
+  <path
+    d="M4.33398 8.33268H5.00065"
+    stroke="currentColor"
+    stroke-linecap="round"
+  />
+  <path
+    d="M7.66797 8.33268H8.33464"
+    stroke="currentColor"
+    stroke-linecap="round"
+  />
+  <path
+    d="M11 8.33268H11.6667"
+    stroke="currentColor"
+    stroke-linecap="round"
+  />
+  <path
+    d="M4.33398 10.9997H5.00065"
+    stroke="currentColor"
+    stroke-linecap="round"
+  />
+  <path
+    d="M7.66797 10.9997H8.33464"
+    stroke="currentColor"
+    stroke-linecap="round"
+  />
+  <path
+    d="M11 10.9997H11.6667"
+    stroke="currentColor"
+    stroke-linecap="round"
+  />
+</svg>

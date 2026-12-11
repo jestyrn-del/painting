@@ -533,7 +533,7 @@
 }
 
 
-@media (max-width: 767px) {
+@media (aspect-ratio < 1) {
     .contact-section > .container {
         display: flex;
         width: 100%;

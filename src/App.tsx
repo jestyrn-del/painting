@@ -3,20 +3,48 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Home from "./pages/Home";
 import NotFoundPage from "./pages/NotFoundPage/NotFoundPage";
 import AboutPage from "./pages/AboutPage/AboutPage";
+
+import AdminAuth from "./pages/AdminAuth/AdminAuth";
+import AdminHome from "./pages/AdminHome/AdminHome";
+import AdminNews from "./pages/AdminNews/AdminNews";
+import AdminNewsEdit from "./pages/AdminNewsEdit/AdminNewsEdit";
+import AdminMe from "./pages/AdminMe/AdminMe";
+import AdminForms from "./pages/AdminForms/AdminForms";
+import AdminRequests from "./pages/AdminRequests/AdminRequests";
+import AdminRequestDetails from "./pages/AdminRequestDetails/AdminRequestDetails";
+
+import AdminList from "./pages/AdminList/AdminList";
+
+import AdminEmailSettings from "./pages/ServiceSettings/AdminEmailSettings/AdminEmailSettings";
+
 import CookieBanner from "./components/CookieBanner/CookieBanner";
 
-import "../public/Assets/Fonts/Mazzard/Mazzard-use.css";
+import "../public/Assets/Fonts/Onest/Onest-use.css";
 
 export default function App() {
   return (
     <>
       <Routes>
         <Route path="/" element={<Home />} />
+
         <Route path="/development" element={<NotFoundPage />} />
         <Route path="/about" element={<AboutPage />} />
+
+        <Route path="/admin-login" element={<AdminAuth />} />
+        <Route path="/admin/home" element={<AdminHome />} />
+        <Route path="/admin/news" element={<AdminNews />} />
+        <Route path="/admin/news/:id" element={<AdminNewsEdit />} />
+        <Route path="/admin/me" element={<AdminMe />} />
+        <Route path="/admin/forms" element={<AdminForms />} />
+        <Route path="/admin/requests" element={<AdminRequests />} /> 
+        <Route path="/admin/requests/:id" element={<AdminRequestDetails />} />
+
+        <Route path="/admin/services/email" element={<AdminEmailSettings />} />
+
+        <Route path="/admin/list" element={<AdminList />} />
+
         <Route path="*" element={<Navigate to="/development" replace />} />
       </Routes>
-
 
       <CookieBanner />
     </>

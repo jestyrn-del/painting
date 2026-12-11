@@ -1,0 +1,326 @@
+.admin-page {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  color: #000000;
+}
+
+.admin-page-background {
+  z-index: 1;
+  overflow: hidden;
+  position: absolute;
+
+  top: 8vh;
+
+  width: 100%;
+  height: 100%;
+}
+
+.admin-hero {
+  position: relative;
+  height: 100vh;
+  padding: 20vh 5vh;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.admin-home-header {
+  position: absolute;
+  z-index: 3;
+  top: 4vh;
+  left: 50%;
+  transform: translateX(-50%);
+
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+
+  width: 95%;
+  padding: 0;
+}
+
+/* Логотип */
+.admin-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 7vh;
+  height: 6vh;
+
+  background: var(--white);
+  border-radius: 1vw;
+}
+
+.admin-logo img {
+  display: block;
+  width: 4vh;
+  height: 4vh;
+  object-fit: contain;
+}
+
+/* Правая часть */
+.admin-home-header-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* Обёртка профиля */
+.admin-profile-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Кнопка профиля */
+.admin-profile {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4vw;
+
+  width: 10vw;
+  height: 6vh;
+  padding: 1vh 1vw;
+  box-sizing: border-box;
+
+  border: none;
+  border-radius: 1vw;
+  background: var(--white);
+  color: var(--navy);
+
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.admin-profile img {
+  display: block;
+
+  width: 4vh;
+  height: 4vh;
+  object-fit: contain;
+}
+
+.admin-profile span {
+  font-size: 1.8vh;
+  font-weight: 500;
+
+  color: var(--dev-black);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+/* Активное состояние */
+.admin-profile:hover,
+.admin-profile.is-open {
+  color: var(--orange);
+}
+
+.admin-profile:hover span,
+.admin-profile.is-open span {
+  color: var(--orange);
+}
+
+.admin-profile:hover img,
+.admin-profile.is-open img {
+  filter: none;
+}
+
+.admin-profile-icon {
+  width: 3.8vh;
+  height: 3.8vh;
+  color: var(--dev-black);
+  transition: color 0.2s ease;
+}
+
+.admin-profile:hover .admin-profile-icon,
+.admin-profile.is-open .admin-profile-icon {
+  color: var(--orange);
+}
+
+/* Выпадающее меню */
+.admin-profile-dropdown {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 2vh);
+  right: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2vh;
+
+  width: 13vw;
+  padding: 3vh 1.5vw;
+  box-sizing: border-box;
+
+  background: var(--white);
+  border-radius: 1vw;
+  box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.admin-profile-dropdown a,
+.admin-profile-dropdown button {
+  display: block;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+
+  font-size: 1.9vh;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+
+  color: var(--ink);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.admin-profile-dropdown a:hover {
+  color: var(--orange);
+}
+
+.admin-profile-dropdown button {
+  color: var(--orange-lock);
+}
+
+.admin-profile-dropdown button:hover {
+  opacity: 0.7;
+}
+
+.admin-hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.admin-hero-copy {
+  display: flex;
+  width: 28vw;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2vh;
+}
+
+.admin-hero-copy h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 5vh;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.admin-hero-copy p {
+  width: 24vw;
+  margin: 0;
+  color: var(--navy);
+  font-size: 1.8vh;
+  font-weight: 600;
+}
+
+.admin-hero-buttons {
+  display: flex;
+  margin-top: 2vh;
+  align-items: center;
+  gap: 2.4vh;
+}
+
+.admin-button {
+  display: inline-flex;
+  min-height: 5vh;
+  padding: 0.8vw;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5vw;
+  font-size: 1.8vh;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.admin-button:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+}
+
+.admin-button-yellow {
+  min-width: 18vw;
+  background: var(--orange);
+  color: var(--navy);
+}
+
+.admin-button-blue {
+  min-width: 10vw;
+  background: var(--navy);
+  color: var(--white);
+}
+
+.admin-hero-note {
+  width: 15vw;
+  margin-top: 0.2vh;
+}
+
+.admin-hero-note p {
+  margin: 0 0 2vh;
+  color: var(--navy);
+  font-size: 1.8vh;
+  font-weight: 600;
+}
+
+.admin-hero-note a,
+.admin-quick-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 1vh;
+  color: var(--orange);
+  font-size: 1.9vh;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-arrow {
+  display: inline-flex;
+  width: 3vh;
+  height: 3vh;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.admin-hero-note a:hover .admin-arrow,
+.admin-quick-links a:hover .admin-arrow {
+  transform: translateX(0.2vw);
+}
+
+.admin-start-label {
+  position: absolute;
+  z-index: 1;
+  top: 65vh;
+  left: 5vh;
+  color: var(--white);
+  font-size: 5vh;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.admin-quick-links {
+  position: absolute;
+  z-index: 1;
+  top: 73vh;
+  left: 5vh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2vh;
+}

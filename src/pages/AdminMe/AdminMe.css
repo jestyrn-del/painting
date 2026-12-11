@@ -1,0 +1,592 @@
+
+.admin-me {
+  min-height: 100vh;
+  background: #f6f6f6;
+  color: #0e213b;
+  font-family: "Mazzard", sans-serif;
+}
+
+/* Шапка */
+
+.admin-me-header {
+  min-height: 76px;
+  padding: 12px 40px;
+  display: flex;
+  align-items: center;
+  gap: 35px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.admin-me-logo {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #0e213b;
+  color: #fff;
+  font-size: 23px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-me-nav {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  white-space: nowrap;
+}
+
+.admin-me-nav a {
+  color: #0e213b;
+  font-size: 14px;
+  text-decoration: none;
+  opacity: 0.65;
+}
+
+.admin-me-nav a:hover {
+  opacity: 1;
+}
+
+.admin-me-header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.admin-me-search {
+  width: 190px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #dedede;
+  border-radius: 4px;
+  outline: none;
+  font-family: "Onest", sans-serif;
+  font-size: 12px;
+}
+
+.admin-me-save-all {
+  min-height: 36px;
+  padding: 0 15px;
+  border: none;
+  border-radius: 4px;
+  background: #f6a71a;
+  color: #0e213b;
+  font-family: "Onest", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-me-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #0e213b;
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-me-avatar-small {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #e9e9e9;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Основная область */
+
+.admin-me-content {
+  width: min(1100px, calc(100% - 80px));
+  margin: 55px auto 90px;
+}
+
+.admin-me-heading {
+  margin-bottom: 30px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.admin-me-heading > div > span {
+  color: #888;
+  font-size: 13px;
+}
+
+.admin-me-heading h1 {
+  margin: 10px 0 0;
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 600;
+}
+
+.admin-me-logout {
+  padding: 10px 18px;
+  border: 1px solid #0e213b;
+  border-radius: 4px;
+  background: transparent;
+  color: #0e213b;
+  font-family: "Onest", sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* Карточки профиля и пароля */
+
+.admin-me-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 24px;
+}
+
+.admin-me-profile,
+.admin-me-password {
+  padding: 28px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #0e213b;
+}
+
+.admin-me-profile-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.admin-me-avatar {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f6a71a;
+  color: #0e213b;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.admin-me-role {
+  display: inline-block;
+  color: #777;
+  font-size: 12px;
+}
+
+.admin-me-profile-top h2 {
+  margin: 5px 0;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.admin-me-profile-top p,
+.admin-me-account p {
+  margin: 0;
+  color: #777;
+  font-size: 13px;
+}
+
+.admin-me-divider {
+  height: 1px;
+  margin: 25px 0;
+  background: #e5e5e5;
+}
+
+.admin-me-info {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.admin-me-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.admin-me-field > span {
+  color: #888;
+  font-size: 12px;
+}
+
+.admin-me-field input {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 1px solid #dedede;
+  border-radius: 3px;
+  outline: none;
+  background: #fff;
+  color: #0e213b;
+  font-family: "Onest", sans-serif;
+  font-size: 13px;
+}
+
+.admin-me-field input:focus {
+  border-color: #0e213b;
+}
+
+.admin-me-field input[readonly] {
+  background: #f6f6f6;
+  cursor: default;
+}
+
+.admin-me-field strong {
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.admin-me-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.admin-me-account h3 {
+  margin: 7px 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.admin-me-account-status {
+  padding: 7px 10px;
+  border-radius: 3px;
+  background: #e8f4e9;
+  color: #347b3b;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.admin-me-delete {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 25px;
+  border: 1px solid #d84b4b;
+  border-radius: 4px;
+  background: transparent;
+  color: #d84b4b;
+  font-family: "Onest", sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.admin-me-delete:hover {
+  background: #fff4f4;
+}
+
+/* Изменение пароля */
+
+.admin-me-password-heading {
+  margin-bottom: 30px;
+}
+
+.admin-me-password-heading h2 {
+  margin: 0 0 9px;
+  font-size: 23px;
+  font-weight: 600;
+}
+
+.admin-me-password-heading p {
+  margin: 0;
+  color: #888;
+  font-size: 13px;
+}
+
+.admin-me-password form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.admin-me-password label {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.admin-me-password input {
+  width: 100%;
+  height: 46px;
+  padding: 0 13px;
+  box-sizing: border-box;
+  border: 1px solid #d8d8d8;
+  border-radius: 3px;
+  outline: none;
+  background: #fff;
+  color: #0e213b;
+  font-family: "Onest", sans-serif;
+  font-size: 13px;
+}
+
+.admin-me-password input:focus {
+  border-color: #0e213b;
+}
+
+.admin-me-password input::placeholder {
+  color: #999;
+}
+
+.admin-me-password-save {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 4px;
+  background: #f6a71a;
+  color: #0e213b;
+  font-family: "Onest", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Подвал */
+
+.admin-me-footer {
+  padding: 55px 40px 25px;
+  background: #0e213b;
+  color: #fff;
+}
+
+.admin-me-footer-top {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(4, 1fr);
+  gap: 35px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.admin-me-footer-logo {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f6a71a;
+  color: #0e213b;
+  font-size: 25px;
+  font-weight: 600;
+}
+
+.admin-me-footer-brand p {
+  max-width: 180px;
+  margin-top: 18px;
+  color: #c3cad3;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-me-footer-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.admin-me-footer-column h3 {
+  margin: 0 0 7px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.admin-me-footer-column a,
+.admin-me-footer-consents a {
+  color: #c3cad3;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.admin-me-footer-details {
+  max-width: 1440px;
+  margin: 45px auto 0;
+  padding-top: 25px;
+  border-top: 1px solid #405066;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 25px;
+}
+
+.admin-me-footer-details > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.admin-me-footer-details span {
+  color: #9daaba;
+  font-size: 12px;
+}
+
+.admin-me-footer-details strong {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.admin-me-footer-consents a {
+  line-height: 1.5;
+}
+
+.admin-me-footer-bottom {
+  max-width: 1440px;
+  margin: 35px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid #405066;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  color: #c3cad3;
+  font-size: 12px;
+}
+
+/* Адаптив */
+
+@media (max-width: 1100px) {
+  .admin-me-header {
+    flex-wrap: wrap;
+    padding: 15px 25px;
+    gap: 18px;
+  }
+
+  .admin-me-header-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+  }
+
+  .admin-me-footer-top {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-me-header {
+    padding: 14px 18px;
+  }
+
+  .admin-me-nav {
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+  }
+
+  .admin-me-nav a {
+    font-size: 12px;
+  }
+
+  .admin-me-header-actions {
+    flex-wrap: wrap;
+  }
+
+  .admin-me-search {
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .admin-me-content {
+    width: calc(100% - 30px);
+    margin: 35px auto 55px;
+  }
+
+  .admin-me-heading h1 {
+    font-size: 27px;
+  }
+
+  .admin-me-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-me-profile,
+  .admin-me-password {
+    padding: 22px;
+  }
+
+  .admin-me-footer {
+    padding: 40px 20px 20px;
+  }
+
+  .admin-me-footer-top {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px 20px;
+  }
+
+  .admin-me-footer-details {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-me-nav {
+    order: 3;
+    width: 100%;
+  }
+
+  .admin-me-header-actions {
+    width: auto;
+    flex: 1;
+  }
+
+  .admin-me-save-all {
+    font-size: 10px;
+    padding: 0 9px;
+  }
+
+  .admin-me-user {
+    display: none;
+  }
+
+  .admin-me-heading {
+    align-items: flex-start;
+  }
+
+  .admin-me-heading h1 {
+    font-size: 24px;
+  }
+
+  .admin-me-profile,
+  .admin-me-password {
+    padding: 17px;
+  }
+
+  .admin-me-profile-top {
+    gap: 12px;
+  }
+
+  .admin-me-avatar {
+    width: 54px;
+    height: 54px;
+    font-size: 18px;
+  }
+
+  .admin-me-footer-top,
+  .admin-me-footer-details {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-me-footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .admin-me-footer-bottom {
+    flex-direction: column;
+  }
+}

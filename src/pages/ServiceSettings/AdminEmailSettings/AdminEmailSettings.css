@@ -1,0 +1,207 @@
+.admin-email-page {
+  min-height: 100vh;
+  padding: 4vh 6vh 10vh;
+  overflow: hidden;
+  background: var(--white);
+  color: var(--navy);
+}
+
+.admin-email-content {
+  width: 100%;
+  margin: 6vh auto;
+  padding: 0;
+}
+
+.admin-email-settings {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2vh;
+}
+
+.admin-email-description strong {
+  font-weight: 600;
+}
+
+.admin-email-settings > .admin-email-cancel {
+  width: 15vh;
+}
+
+/* Верхняя часть */
+.admin-email-top {
+  display: flex;
+  flex-direction: column;
+  gap: 4vh;
+  margin-bottom: 4vh;
+}
+
+.admin-email-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2vh;
+  width: fit-content;
+  color: var(--navy);
+  font-size: 2vh;
+  font-weight: 400;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.admin-email-back-arrow {
+  transform: rotate(180deg);
+  width: 2.5vh;
+  height: 2.5vh;
+}
+
+.admin-email-back:hover img {
+  transform: rotate(180deg) translate(0.5vw);
+}
+
+/* Заголовок */
+.admin-email-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2vh;
+}
+
+.admin-email-title-row h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 5.6vh;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/* Кнопка заказа звонка */
+.admin-email-call-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  height: 5vh;
+  padding: 0 3vh;
+  border: none;
+  border-radius: 0.5vw;
+  background: var(--orange);
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 1.7vh;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+  white-space: nowrap;
+}
+
+.admin-email-call-button:hover {
+  background: var(--orange-hover);
+  transform: translateY(-2px);
+}
+
+/* Настройки почты */
+.admin-email-settings {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2vh;
+}
+
+.admin-email-description {
+  max-width: 100vh;
+  margin: 0;
+  color: var(--navy);
+  font-size: 2.2vh;
+  font-weight: 500;
+}
+
+/* Форма */
+.admin-email-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 2vh;
+}
+
+.admin-email-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4vh;
+  width: 42vh;
+}
+
+.admin-email-field label {
+  color: var(--ink);
+  font-size: 1.5vh;
+  font-weight: 300;
+  line-height: 1.3;
+}
+
+.admin-email-field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 5vh;
+  padding: 1.2vh;
+  border: none;
+  outline: none;
+  border-radius: 0.5vw;
+  background: var(--paper);
+  color: #08142c;
+  font-size: 1.5vh;
+  font-weight: 400;
+  transition: box-shadow 0.2s ease;
+}
+
+.admin-email-field input::placeholder {
+  color: #08142c;
+  opacity: 0.55;
+}
+
+/* Кнопки формы */
+.admin-email-save,
+.admin-email-cancel {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 15vh;
+  height: 5vh;
+  padding: 0 2vh;
+  border: none;
+  border-radius: 0.5vw;
+  font-size: 1.5vh;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  white-space: nowrap;
+}
+
+.admin-email-save {
+  background: var(--orange);
+  color: var(--navy);
+}
+
+.admin-email-save:hover {
+  background: var(--orange-hover);
+}
+
+.admin-email-cancel {
+  background: var(--paper);
+  color: var(--navy);
+}
+
+.admin-email-cancel:hover {
+  background: var(--paper-secondary);
+}
+
+/* Сообщения */
+.admin-email-message {
+  margin: 0;
+  font-size: 1.6vh;
+}
+
+.admin-email-message.success {
+  color: #4d795f;
+}
+
+.admin-email-message.error {
+  color: #c43d3d;
+}

@@ -1,0 +1,106 @@
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
+import "./AdminAuth.css";
+
+import Background from "../../../public/Assets/Hero-Backgrond.svg";
+import Arrow from "../../../public/Assets/Common-Right-Arrow.svg";
+import Logo from "../../../public/Assets/Common-Logo-Veteran.svg";
+
+import NoShowPass from "../../../public/Assets/Common-ShowPass-NO.svg";
+import YeaShowPass from "../../../public/Assets/Common-ShowPass-YEA.svg";
+
+export default function AdminAuth() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    setError("");
+    setIsLoading(true);
+
+    try {
+      console.log("Email:", email);
+      navigate("/admin/home");
+    } 
+    catch (error) {
+      setError(error instanceof Error ? error.message : "Не удалось выполнить вход. Проверьте данные.");
+    }
+    finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <main className="admin-login-page">
+      <header className="admin-login-header">
+        <img src={Logo} alt="logo" />
+        <Link to="/"> Открыть сайт <img src={Arrow} alt="arrow" /> </Link>
+      </header>
+
+      <section className="admin-login-panel">
+        <div className="admin-login-content">
+          <h1 className="admin-login-title">
+            Кабинет
+            <br/>
+            администратора
+          </h1>
+
+          <form className="admin-login-form" onSubmit={handleSubmit}>
+            <div className="admin-login-field">
+              <label htmlFor="admin-email">
+                Электронная почта
+              </label>
+
+              <input id="admin-email" type="email" placeholder="Ваша почта" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" required/>
+            </div>
+
+            <div className="admin-login-field">
+              <label htmlFor="admin-password">Пароль</label>
+
+              <div className="admin-login-password">
+                <input id="admin-password" type={showPassword ? "text" : "password"} placeholder="Пароль" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required/>
+
+                <button
+                  className="admin-login-password-toggle"
+                  type="button"
+                  onClick={() => setShowPassword((value) => !value)}
+                  aria-label={
+                    showPassword ? "Скрыть пароль" : "Показать пароль"
+                  }
+                >
+                  {showPassword ? (
+                    <img src={YeaShowPass} alt="YA" />
+                  ) : (
+                    <img src={NoShowPass} alt="NO" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <p className="admin-login-error" role="alert">
+                {error}
+              </p>
+            )}
+
+            <button
+              className="admin-login-submit"
+              type="submit"
+              disabled={isLoading}
+            >
+              {isLoading ? "Входим..." : "Войти"}
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <img className="admin-login-page-bgr" src={Background} alt="Background" />
+    </main>
+  );
+}

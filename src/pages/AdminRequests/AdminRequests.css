@@ -1,0 +1,444 @@
+.admin-requests {
+  min-height: 100vh;
+  padding: 4vh 6vh 10vh;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.admin-requests-content {
+  display: flex;
+  margin-top: 4vh;
+  flex-direction: column;
+  overflow: hidden;
+  gap: 4vh;
+}
+
+
+/* Верхняя панель */
+.admin-requests-toolbar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2vh;
+}
+
+.admin-requests-title {
+  flex: 1;
+  margin: 0;
+  color: var(--ink);
+  font-size: 5.6vh;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.admin-requests-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 3vh;
+}
+
+.admin-requests-errors {
+  display: flex;
+  align-items: center;
+  gap: 0.5vw;
+  color: var(--ink);
+  font-size: 2vh;
+  font-weight: 400;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-requests-errors:hover {
+  color: var(--navy);
+}
+
+.admin-requests-errors-count {
+  position: relative;
+  width: 3vh;
+  height: 3vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  background-color: #FF9B9B;
+  border-radius: 50%;
+  font-size: 1.8vh;
+  font-weight: 500;
+  z-index: 0;
+}
+
+.admin-requests-filter-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 2vh;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-requests-filter-button:hover {
+  color: var(--orange);
+}
+
+.admin-requests-search-button {
+  width: 43px;
+  height: 35px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: var(--white);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.admin-requests-search-button:hover,
+.admin-requests-search-button.is-active {
+  background: var(--paper);
+}
+
+.admin-requests-search-icon {
+  display: block;
+  width: 4vh;
+  height: 4vh;
+  padding: 0;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+
+
+/* Поиск */
+.admin-requests-search-panel {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.admin-requests-search-panel input {
+  width: 30vw;
+  height: 5vh;
+  padding: 0 1vw;
+  border: 1px solid var(--paper);
+  border-radius: 0.5vw;
+  outline: none;
+  background: var(--white);
+  color: var(--navy);
+  font-size: 1.8vh;
+}
+
+.admin-requests-search-panel input:focus {
+  border-color: var(--orange);
+}
+
+
+
+
+/* Таблица */
+.admin-requests-table-wrap {
+  width: 100%;
+  height: 70vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--white);
+  border: 1px solid var(--paper);
+  border-radius: 0.5vw;
+  scrollbar-color: var(--paper-secondary) transparent;
+  scrollbar-width: thin;
+}
+
+.admin-requests-table-wrap::-webkit-scrollbar {
+  width: 0.5vw;
+  height: 0;
+}
+
+.admin-requests-table-wrap::-webkit-scrollbar-thumb {
+  border-radius: 1vw;
+  background: var(--paper);
+}
+
+.admin-requests-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--white);
+  text-align: left;
+}
+
+.requests-col-date {
+  width: 7.5%;
+}
+
+.requests-col-form {
+  width: 10.67%;
+}
+
+.requests-col-name,
+.requests-col-email,
+.requests-col-phone,
+.requests-col-direction {
+  width: 12.13%;
+}
+
+.requests-col-product {
+  width: 13.33%;
+}
+
+.requests-col-message {
+  width: 20%;
+}
+
+.admin-requests-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.admin-requests-table th {
+  height: 5vh;
+  padding: 1vw;
+  border-right: 1px solid var(--paper-secondary);
+  border-bottom: 1px solid var(--paper);
+  background: #fafafa;
+  color: var(--navy);
+  font-size: 1.8vh;
+  font-weight: 600;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.admin-requests-table th:first-child {
+  border-left: 0;
+}
+
+.admin-requests-table th:last-child {
+  border-right: 0;
+}
+
+.admin-requests-table td {
+  height: 57px;
+  padding: 8px 10px;
+  border-right: 1px solid var(--paper-secondary);
+  border-bottom: 1px solid var(--paper-secondary);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 1.7vh;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.admin-requests-table td:last-child {
+  border-right: 0;
+}
+
+.admin-request-row {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.admin-request-row:hover td {
+  background: var(--paper);
+}
+
+.admin-request-row:focus-visible {
+  outline: 0.2vw solid var(--orange);
+  outline-offset: -0.2vw;
+}
+
+/* Дата и время */
+.request-date-time {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5vw;
+  white-space: normal;
+}
+
+
+
+
+
+/* Форма и статус */
+.request-form-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5vw;
+  padding: 0.5vw 0;
+}
+
+.request-form-name {
+  max-width: 100%;
+  color: var(--ink);
+  font-size: 1.6vh;
+  overflow-wrap: anywhere;
+}
+
+.request-status-select {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+/* Кнопка текущего статуса */
+.request-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1vh;
+
+  max-width: 100%;
+  min-width: 0;
+  min-height: 2.6vh;
+  padding: 0 0.8vh 0 1vh;
+
+  border: none;
+  border-radius: 0.5vw;
+
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 1.5vh;
+  font-weight: 500;
+
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.request-status:hover {
+  filter: brightness(0.96);
+}
+
+.request-status:focus-visible {
+  outline: 1px solid var(--navy);
+  outline-offset: 2px;
+}
+
+/* Стрелочка внутри кнопки */
+.request-status-arrow {
+  display: block;
+  width: 1vh;
+  height: 1vh;
+  flex-shrink: 0;
+  object-fit: contain;
+  pointer-events: none;
+  transition: transform 0.2s ease;
+}
+
+.request-status-open .request-status-arrow {
+  transform: rotate(180deg);
+}
+
+/* Выпадающее меню */
+.request-status-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.5vh);
+  left: 0;
+
+  min-width: 100%;
+  width: max-content;
+  max-width: 220px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  padding: 6px;
+
+  background: #fff;
+  border: 1px solid #eaeaea;
+  border-radius: 8px;
+  box-shadow: 0 4px 18px rgba(14, 33, 59, 0.12);
+
+  animation: status-menu-show 0.16s ease-out;
+}
+
+/* Пункты меню */
+.request-status-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 30px;
+  padding: 6px 10px;
+
+  border: none;
+  border-radius: 5px;
+
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 1.4vh;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+
+  cursor: pointer;
+  transition:
+    filter 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.request-status-option:hover {
+  filter: brightness(0.96);
+}
+
+.request-status-option.active {
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(14, 33, 59, 0.12);
+}
+
+.request-status-check {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Цвета статусов */
+.status-in-progress {
+  background-color: #fff5b6;
+}
+
+.status-not-started {
+  background-color: #e0e0e0;
+}
+
+.status-completed {
+  background-color: #d1fbb9;
+}
+
+.status-cancelled {
+  background-color: #ffd3c4;
+}
+
+@keyframes status-menu-show {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Пустой результат */
+.admin-requests-empty {
+  padding: 35px 20px;
+  color: #929292;
+  font-size: 13px;
+  text-align: center;
+}

@@ -1,0 +1,286 @@
+.request-filters-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(14, 33, 59, 0.12);
+}
+
+.request-filters-popup {
+  position: relative;
+  width: 31vw;
+  padding: 4vh 3vw;
+  display: flex;
+  flex-direction: column;
+  gap: 3vh;
+  background: var(--white);
+  border-radius: 1.5vh;
+  box-shadow: 0 1vw 4vh rgba(170, 170, 170, 0.12);
+  color: var(--navy);
+}
+
+.request-filters-close {
+  width: 3.5vh;
+  height: 3.5vh;
+  padding: 0;
+  margin-left: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.request-filters-close img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.request-filters-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1vh;
+}
+
+.request-filters-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.request-filters-header h2 {
+  margin: 0;
+  font-size: 3.5vh;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.request-filter-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2vw;
+}
+
+.request-filter-field > label {
+  font-size: 1.7vh;
+  font-weight: 500;
+  color: var(--navy);
+}
+
+/* Выпадающие списки и поле даты */
+.filter-select-trigger,
+.filter-date-trigger {
+  width: 100%;
+  min-height: 5vh;
+  padding: 0 1.2vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 0.5vw;
+  background: var(--paper);
+  border: none;
+  color: var(--navy);
+  font-size: 1.7vh;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.filter-select-trigger:hover,
+.filter-date-trigger:hover {
+  border-color: var(--orange);
+}
+
+.filter-select-arrow {
+  width: 1.8vh;
+  height: 1vh;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.filter-select.is-open .filter-select-arrow {
+  transform: rotate(-180deg);
+}
+
+.filter-select-dropdown {
+  position: absolute;
+  top: calc(100% + 0.5vw);
+  left: 0;
+  z-index: 40;
+  width: 100%;
+  overflow-y: auto;
+  padding: 2vh 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  border-radius: 0.5vw;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.filter-select-option {
+  width: 100%;
+  min-height: 4vh;
+  padding: 1vh 2vh;
+  border: none;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 2vh;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.filter-select-option:hover,
+.filter-select-option.is-selected {
+  color: var(--orange);
+}
+
+.filter-date-trigger.is-open {
+  border-color: var(--orange);
+}
+
+.filter-date-icon {
+  position: relative;
+  width: 2vh;
+  height: 2vh;
+  color: var(--navy);
+  flex-shrink: 0;
+}
+
+.filter-date-trigger.is-open .filter-date-icon {
+  color: var(--orange);
+}
+
+/* Кнопка применения */
+.request-filters-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.request-filters-apply {
+  min-height: 5vh;
+  padding: 0 2vw;
+  border: none;
+  border-radius: 0.5vw;
+  background: var(--navy);
+  color: var(--paper);
+  font-size: 1.8vh;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.request-filters-apply:hover {
+  background: var(--cookie-black);
+}
+
+
+
+
+/* Календарь */
+.filter-calendar {
+  position: absolute;
+  top: calc(100% - 18vh);
+  right: calc(100% - 52vw);
+  z-index: 50;
+  width: 26vw;
+  padding: 3vh;
+  display: flex;
+  flex-direction: column;
+  gap: 3vh;
+  background: var(--white);
+  border-radius: 0.5vw;
+  box-shadow: 0 4px 32px rgba(170, 170, 170, 0.12);
+  color: var(--ink);
+}
+
+.filter-calendar-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filter-calendar-month {
+  font-size: 2.5vh;
+  font-weight: 500;
+}
+
+.filter-calendar-arrows {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+}
+
+.filter-calendar-arrow {
+  width: 1.4vh;
+  height: 1.4vh;
+  padding: 0;
+  border: none;
+  border-top: 2px solid #000000;
+  border-right: 2px solid #000000;
+  background: transparent;
+  cursor: pointer;
+}
+
+.filter-calendar-arrow.previous {
+  transform: rotate(-135deg);
+}
+
+.filter-calendar-arrow.next {
+  transform: rotate(45deg);
+}
+
+.filter-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 4vh);
+  grid-auto-rows: 4vh;
+  justify-content: space-between;
+  row-gap: 1.4vh;
+}
+
+.filter-calendar-weekday {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  font-size: 2vh;
+  font-weight: 500;
+}
+
+.filter-calendar-day {
+  width: 4.2vh;
+  height: 4.2vh;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 2vh;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filter-calendar-day:hover {
+  background: var(--orange-hover);
+  opacity: 0.8;
+}
+
+.filter-calendar-day.is-outside {
+  color: var(--paper-secondary);
+}
+
+.filter-calendar-day.is-selected {
+  background: var(--orange);
+  color: var(--white);
+}
