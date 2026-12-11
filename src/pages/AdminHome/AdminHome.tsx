@@ -7,7 +7,7 @@ import Background from "../../../public/Assets/Hero-Backgrond.svg";
 import Arrow from "../../../public/Assets/Common-Right-Arrow.svg";
 import Logo from "../../../public/Assets/Common-Logo-Veteran.svg";
 
-import Profile from "../../../public/Assets/Common-profile.svg?react";
+import Profile from "../../assets/Common-profile.svg?react";
 
 function ArrowIcon() {
   return (

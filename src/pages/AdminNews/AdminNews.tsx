@@ -106,7 +106,7 @@ function NewsCard({ item }: { item: NewsItem }) {
 }
 
 export default function AdminNews() {
-  const [search, setSearch] = useState("");
+  const [search] = useState("");
   const navigate = useNavigate();
 
   const filteredNews = useMemo(() => {

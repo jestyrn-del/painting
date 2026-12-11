@@ -4,7 +4,7 @@ import "./RequestsFilter.css";
 
 import Close from "../../../public/Assets/Common-Close.svg";
 import DownArrow from "../../../public/Assets/Header-arrow-down.svg";
-import CalendarIco from "../../../public/Assets/Common-Calendar.svg?react";
+import CalendarIco from "../../assets/Common-Calendar.svg?react";
 
 export type RequestFilters = {
   form: string;
