@@ -27,7 +27,9 @@ export default function AdminAuth() {
 
     try {
       await login(email.trim(),password);
-      navigate("/admin/home",{replace:true});
+      const id=sessionStorage.getItem("painting.returnRequest");
+      sessionStorage.removeItem("painting.returnRequest");
+      navigate(id ? "/admin/requests/"+id : "/admin/home",{replace:true});
     } 
     catch (error) {
       setError(error instanceof Error ? error.message : "Не удалось выполнить вход. Проверьте данные.");

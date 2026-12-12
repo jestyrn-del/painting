@@ -3,7 +3,7 @@ import AdminHome from "./pages/AdminHome/AdminHome";
 import AdminRequests from "./pages/AdminRequests/AdminRequests";
 import AdminRequestDetails from "./pages/AdminRequestDetails/AdminRequestDetails";
 import AdminEmailSettings from "./pages/ServiceSettings/AdminEmailSettings/AdminEmailSettings";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import Home from "./pages/Home";
 import NotFoundPage from "./pages/NotFoundPage/NotFoundPage";
@@ -22,6 +22,7 @@ import CookieBanner from "./components/CookieBanner/CookieBanner";
 import "../public/Assets/Fonts/Onest/Onest-use.css";
 
 export default function App() {
+  const { pathname } = useLocation();
   return (
     <>
       <Routes>
@@ -49,7 +50,7 @@ export default function App() {
         <Route path="*" element={<Navigate to="/development" replace />} />
       </Routes>
 
-      <CookieBanner />
+      {!pathname.startsWith("/admin") && <CookieBanner />}
     </>
   );
 }

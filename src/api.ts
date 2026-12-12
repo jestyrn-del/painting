@@ -41,7 +41,11 @@ export async function logout() {
 }
 
 let refreshing: Promise<void> | undefined;
-export async function admin(path: string, method = "GET", body?: object) {
+export async function admin(
+  path: string,
+  method = "GET",
+  body?: object | boolean,
+) {
   const send = () =>
     fetch(root + path, {
       method,
@@ -76,6 +80,8 @@ export async function admin(path: string, method = "GET", body?: object) {
     if (r.status !== 401 && r.status !== 403) return check(r);
   }
   sessionStorage.removeItem(key);
+  const card = location.pathname.match(/\/admin\/requests\/([0-9a-f-]{36})$/i);
+  if (card) sessionStorage.setItem("painting.returnRequest", card[1]);
   location.replace(import.meta.env.BASE_URL + "admin-login");
   throw new Error("Необходимо войти");
 }

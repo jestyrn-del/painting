@@ -15,6 +15,8 @@ export type Item = {
   createdAt: string;
   updatedAt?: string;
   reply?: string;
+  replyHtml?: string;
+  archivedAt?: string;
   notifiedAt?: string;
   notifyAfter?: string;
   files: { id: string; fileName: string }[];
@@ -24,6 +26,7 @@ export type Item = {
 export type RequestSummary = Omit<
   Item,
   | "files"
+  | "replyHtml"
   | "reply"
   | "notifyAfter"
   | "notifiedAt"
@@ -36,7 +39,10 @@ export const types: Record<string, string> = {
   production_visit: "Визит на производство",
 };
 export const statuses: Record<string, string> = {
-  New: "Новая",
+  New: "Не начат",
+  InProgress: "В работе",
+  Completed: "Завершено",
+  Cancelled: "Отменено",
   Called: "Звонок записан",
   Sending: "Отправляется",
   Answered: "Ответ отправлен",
@@ -86,4 +92,31 @@ export function AdminGate() {
       </p>
     );
   return <Outlet context={data.mail} />;
+}
+
+export const manualStatuses = [
+  "В работе",
+  "Не начат",
+  "Завершено",
+  "Отменено",
+] as const;
+export type RequestStatus = (typeof manualStatuses)[number];
+const codes: Record<RequestStatus, string> = {
+  "Не начат": "New",
+  "В работе": "InProgress",
+  Завершено: "Completed",
+  Отменено: "Cancelled",
+};
+export function changeStatus(
+  id: string,
+  previous: string,
+  label: RequestStatus,
+) {
+  return admin("/requests/" + id + "/status", "PATCH", {
+    previous,
+    status: codes[label],
+  });
+}
+export function archiveRequest(id: string, archived: boolean) {
+  return admin("/requests/" + id + "/archive", "PUT", archived);
 }
