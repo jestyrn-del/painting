@@ -1,6 +1,6 @@
 .admin-requests {
   min-height: 100vh;
-  padding: 4vh 6vh 10vh;
+  padding: var(--admin-page-padding);
   overflow: hidden;
   background: var(--paper);
   color: var(--ink);
@@ -11,7 +11,7 @@
   margin-top: 4vh;
   flex-direction: column;
   overflow: hidden;
-  gap: 4vh;
+  gap: var(--admin-panel-gap);
 }
 
 
@@ -28,7 +28,7 @@
   flex: 1;
   margin: 0;
   color: var(--ink);
-  font-size: 5.6vh;
+  font-size: var(--admin-heading);
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -42,7 +42,7 @@
 .admin-requests-errors {
   display: flex;
   align-items: center;
-  gap: 0.5vw;
+  gap: var(--admin-radius);
   color: var(--ink);
   font-size: 2vh;
   font-weight: 400;
@@ -62,7 +62,7 @@
   align-items: center;
   justify-content: center;
   color: var(--ink);
-  background-color: #FF9B9B;
+  background-color: var(--admin-attention);
   border-radius: 50%;
   font-size: 1.8vh;
   font-weight: 500;
@@ -85,14 +85,14 @@
 }
 
 .admin-requests-search-button {
-  width: 43px;
-  height: 35px;
+  width: 2.23958vw;
+  height: 1.82292vw;
   padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 6px;
+  border-radius: 0.3125vw;
   background: var(--white);
   cursor: pointer;
   transition: background 0.2s ease;
@@ -123,10 +123,10 @@
 
 .admin-requests-search-panel input {
   width: 30vw;
-  height: 5vh;
+  height: var(--admin-control-height);
   padding: 0 1vw;
-  border: 1px solid var(--paper);
-  border-radius: 0.5vw;
+  border: var(--admin-line) solid var(--paper);
+  border-radius: var(--admin-radius);
   outline: none;
   background: var(--white);
   color: var(--navy);
@@ -147,14 +147,14 @@
   overflow-x: hidden;
   overflow-y: auto;
   background: var(--white);
-  border: 1px solid var(--paper);
-  border-radius: 0.5vw;
+  border: var(--admin-line) solid var(--paper);
+  border-radius: var(--admin-radius);
   scrollbar-color: var(--paper-secondary) transparent;
   scrollbar-width: thin;
 }
 
 .admin-requests-table-wrap::-webkit-scrollbar {
-  width: 0.5vw;
+  width: var(--admin-radius);
   height: 0;
 }
 
@@ -203,10 +203,10 @@
 }
 
 .admin-requests-table th {
-  height: 5vh;
+  height: var(--admin-control-height);
   padding: 1vw;
-  border-right: 1px solid var(--paper-secondary);
-  border-bottom: 1px solid var(--paper);
+  border-right: var(--admin-line) solid var(--paper-secondary);
+  border-bottom: var(--admin-line) solid var(--paper);
   background: #fafafa;
   color: var(--navy);
   font-size: 1.8vh;
@@ -225,13 +225,13 @@
 }
 
 .admin-requests-table td {
-  height: 57px;
-  padding: 8px 10px;
-  border-right: 1px solid var(--paper-secondary);
-  border-bottom: 1px solid var(--paper-secondary);
+  height: 2.96875vw;
+  padding: 0.41667vw 0.52083vw;
+  border-right: var(--admin-line) solid var(--paper-secondary);
+  border-bottom: var(--admin-line) solid var(--paper-secondary);
   background: var(--white);
   color: var(--ink);
-  font-size: 1.7vh;
+  font-size: var(--admin-body);
   font-weight: 400;
   text-align: left;
   vertical-align: middle;
@@ -261,7 +261,7 @@
 .request-date-time {
   display: flex;
   flex-direction: column;
-  gap: 0.5vw;
+  gap: var(--admin-radius);
   white-space: normal;
 }
 
@@ -274,7 +274,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.5vw;
+  gap: var(--admin-radius);
   padding: 0.5vw 0;
 }
 
@@ -305,11 +305,11 @@
   padding: 0 0.8vh 0 1vh;
 
   border: none;
-  border-radius: 0.5vw;
+  border-radius: var(--admin-radius);
 
   color: var(--navy);
   font-family: inherit;
-  font-size: 1.5vh;
+  font-size: var(--admin-caption);
   font-weight: 500;
 
   cursor: pointer;
@@ -321,102 +321,22 @@
 }
 
 .request-status:focus-visible {
-  outline: 1px solid var(--navy);
-  outline-offset: 2px;
+  outline: var(--admin-line) solid var(--navy);
+  outline-offset: 0.10417vw;
 }
 
 /* Стрелочка внутри кнопки */
-.request-status-arrow {
-  display: block;
-  width: 1vh;
-  height: 1vh;
-  flex-shrink: 0;
-  object-fit: contain;
-  pointer-events: none;
-  transition: transform 0.2s ease;
-}
-
-.request-status-open .request-status-arrow {
-  transform: rotate(180deg);
-}
-
-/* Выпадающее меню */
-.request-status-menu {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 0.5vh);
-  left: 0;
-
-  min-width: 100%;
-  width: max-content;
-  max-width: 220px;
-
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-
-  padding: 6px;
-
-  background: #fff;
-  border: 1px solid #eaeaea;
-  border-radius: 8px;
-  box-shadow: 0 4px 18px rgba(14, 33, 59, 0.12);
-
-  animation: status-menu-show 0.16s ease-out;
-}
-
-/* Пункты меню */
-.request-status-option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-
-  width: 100%;
-  min-height: 30px;
-  padding: 6px 10px;
-
-  border: none;
-  border-radius: 5px;
-
-  color: var(--navy);
-  font-family: inherit;
-  font-size: 1.4vh;
-  font-weight: 500;
-  text-align: left;
-  white-space: nowrap;
-
-  cursor: pointer;
-  transition:
-    filter 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.request-status-option:hover {
-  filter: brightness(0.96);
-}
-
-.request-status-option.active {
-  font-weight: 600;
-  box-shadow: inset 0 0 0 1px rgba(14, 33, 59, 0.12);
-}
-
-.request-status-check {
-  font-size: 13px;
-  font-weight: 700;
-}
-
 /* Цвета статусов */
 .status-in-progress {
-  background-color: #fff5b6;
+  background-color: var(--admin-working);
 }
 
 .status-not-started {
-  background-color: #e0e0e0;
+  background-color: var(--admin-new);
 }
 
 .status-completed {
-  background-color: #d1fbb9;
+  background-color: var(--admin-complete);
 }
 
 .status-cancelled {
@@ -426,7 +346,7 @@
 @keyframes status-menu-show {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-0.20833vw);
   }
 
   to {
@@ -437,8 +357,10 @@
 
 /* Пустой результат */
 .admin-requests-empty {
-  padding: 35px 20px;
+  padding: 1.82292vw 1.04167vw;
   color: #929292;
-  font-size: 13px;
+  font-size: 0.67708vw;
   text-align: center;
 }
+.admin-requests-errors { background: transparent; border: 0; cursor: pointer; }
+.admin-requests-errors[aria-pressed=true] { color: var(--navy); font-weight: 600; }

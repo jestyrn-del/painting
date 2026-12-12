@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState, useEffect, useRef, } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useCallback, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AdminHeader } from "../../components/AdminHeader/AdminHeader";
 import "./AdminRequests.css";
 
@@ -8,72 +8,39 @@ import {
   type RequestFilters,
 } from "../../components/RequestsFilter/RequestsFilter";
 
-import SearchIcon from '../../../public/Assets/Common-SearchIco.svg';
-import StatsArrow from '../../../public/Assets/Header-arrow-down-Dark.svg';
-
-type RequestStatus = "В работе" | "Не начат" | "Завершено" | "Отменено";
-
-type RequestItem = {
-  id: number;
-  date: string;
-  time: string;
-  form: string;
-  name: string;
-  email: string;
-  phone: string;
-  direction: string;
-  product: string;
-  message: string;
-  status: RequestStatus;
-};
-
-const statuses: RequestStatus[] = [
-  "В работе",
-  "Не начат",
-  "Завершено",
-  "Отменено",
-];
-
-const initialRequests: RequestItem[] = Array.from(
-  { length: 12 },
-  (_, index) => ({
-    id: index + 1,
-    date: "07.10.2026",
-    time: "12:30",
-    form: "Расчет стоимости",
-    name: "Иванов Иван",
-    email: "ivanov@mail.ru",
-    phone: "+7 (999) 999 99 99",
-    direction: index % 3 === 1 ? "Окраска" : "Оборудование",
-    product: "Камеры порошковой окраски",
-    message: "Нужно 16м2",
-    status: statuses[index % statuses.length],
-  }),
-);
-
-const getStatusClass = (status: RequestStatus) => {
-  switch (status) {
-    case "В работе":
-      return "status-in-progress";
-    case "Не начат":
-      return "status-not-started";
-    case "Завершено":
-      return "status-completed";
-    case "Отменено":
-      return "status-cancelled";
-    default:
-      return "";
-  }
-};
+import SearchIcon from "../../../public/Assets/Common-SearchIco.svg";
+import { useData, types, statuses, type RequestSummary } from "../../adminData";
 
 export default function AdminRequests() {
   const navigate = useNavigate();
 
-  const [requests, setRequests] = useState<RequestItem[]>(initialRequests);
-
+  const { data, pending, reload } = useData<RequestSummary[]>("/requests");
+  const { state } = useLocation();
+  const searchQuery: string = state?.query || "";
+  function setSearchQuery(query: string) {
+    navigate("/admin/requests", { replace: true, state: { query } });
+  }
   const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-
+  const [onlyNew, toggle] = useState(false);
+  const requests = useMemo(
+    () =>
+      (data || []).map((i) => {
+        const date = new Date(i.createdAt);
+        return {
+          ...i,
+          date: date.toLocaleDateString("ru-RU"),
+          time: date.toLocaleTimeString("ru-RU", {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          form: types[i.formType],
+          direction: i.calculation?.direction || "",
+          product: i.calculation?.equipmentType || "",
+          message: i.comment || "",
+        };
+      }),
+    [data],
+  );
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
   const [requestFilters, setRequestFilters] = useState<RequestFilters>({
@@ -88,17 +55,8 @@ export default function AdminRequests() {
   }, []);
 
   // Переход к заявке
-  const openRequest = (id: number) => {
+  const openRequest = (id: string) => {
     navigate(`/admin/requests/${id}`);
-  };
-
-  // Изменение статуса заявки
-  const updateStatus = (id: number, status: RequestStatus) => {
-    setRequests((previous) =>
-      previous.map((request) =>
-        request.id === id ? { ...request, status } : request,
-      ),
-    );
   };
 
   // Список доступных форм
@@ -109,7 +67,7 @@ export default function AdminRequests() {
 
   // Список доступных направлений
   const availableDirections = useMemo(
-    () => [...new Set(requests.map((item) => item.direction))],
+    () => [...new Set(requests.map((item) => item.direction).filter(Boolean))],
     [requests],
   );
 
@@ -141,19 +99,21 @@ export default function AdminRequests() {
         request.direction,
         request.product,
         request.message,
-        request.status,
+        request.id,
+        statuses[request.status],
       ]
         .join(" ")
         .toLowerCase();
 
       return (
+        (!onlyNew || request.status === "New") &&
         matchesForm &&
         matchesDirection &&
         matchesDate &&
         (!query || searchableText.includes(query))
       );
     });
-  }, [requests, requestFilters, searchQuery]);
+  }, [requests, requestFilters, searchQuery, onlyNew]);
 
   return (
     <main className="admin-requests">
@@ -164,12 +124,30 @@ export default function AdminRequests() {
           <h1 className="admin-requests-title">ЗАЯВКИ</h1>
 
           <div className="admin-requests-toolbar-actions">
-            <Link to="/admin/errors" className="admin-requests-errors">
-              <span>Журнал ошибок</span>
-              <span className="admin-requests-errors-count">6</span>
-            </Link>
+            <button
+              type="button"
+              className="admin-requests-errors"
+              aria-pressed={onlyNew}
+              onClick={() => toggle(!onlyNew)}
+            >
+              {onlyNew ? "Все заявки" : "Только новые"}
+              <span className="admin-requests-errors-count">
+                {requests.filter((i) => i.status === "New").length}
+              </span>
+            </button>
+            <button
+              type="button"
+              className="admin-requests-filter-button"
+              onClick={reload}
+            >
+              Обновить
+            </button>
 
-            <button type="button" className="admin-requests-filter-button" onClick={() => setIsFiltersOpen(true)}>
+            <button
+              type="button"
+              className="admin-requests-filter-button"
+              onClick={() => setIsFiltersOpen(true)}
+            >
               Фильтры
             </button>
 
@@ -181,21 +159,32 @@ export default function AdminRequests() {
               onClick={() => {
                 setSearchOpen((previous) => !previous);
 
-                if (searchOpen) {
+                if (searchOpen || searchQuery) {
+                  setSearchOpen(false);
                   setSearchQuery("");
                 }
               }}
               aria-label="Открыть поиск"
               title="Поиск"
             >
-              <img className="admin-requests-search-icon" src={SearchIcon} alt="s" />
+              <img
+                className="admin-requests-search-icon"
+                src={SearchIcon}
+                alt="s"
+              />
             </button>
           </div>
         </div>
 
-        {searchOpen && (
+        {(searchOpen || searchQuery) && (
           <div className="admin-requests-search-panel">
-            <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Поиск по заявкам" autoFocus/>
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Поиск по заявкам"
+              autoFocus
+            />
           </div>
         )}
 
@@ -246,15 +235,22 @@ export default function AdminRequests() {
                   </td>
 
                   <td>
-                    <span className="request-form-name">
-                      {request.form}
-                    </span>
+                    <span className="request-form-name">{request.form}</span>
 
-                    <RequestStatusSelect
-                      status={request.status}
-                      statuses={statuses}
-                      onChange={(status) => updateStatus(request.id, status)}
-                    />
+                    <div>
+                      <span
+                        className={
+                          "request-status " +
+                          (request.status === "New"
+                            ? "status-not-started"
+                            : request.status === "Sending"
+                              ? "status-in-progress"
+                              : "status-completed")
+                        }
+                      >
+                        {statuses[request.status]}
+                      </span>
+                    </div>
                   </td>
 
                   <td>{request.name}</td>
@@ -270,7 +266,7 @@ export default function AdminRequests() {
 
           {filteredRequests.length === 0 && (
             <div className="admin-requests-empty">
-              Заявки не найдены
+              {data ? "Заявки не найдены" : pending}
             </div>
           )}
         </div>
@@ -286,98 +282,5 @@ export default function AdminRequests() {
         )}
       </section>
     </main>
-  );
-}
-
-type RequestStatusSelectProps = {
-  status: RequestStatus;
-  statuses: RequestStatus[];
-  onChange: (status: RequestStatus) => void;
-};
-
-function RequestStatusSelect({
-  status,
-  statuses,
-  onChange,
-}: RequestStatusSelectProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const selectRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        selectRef.current &&
-        !selectRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleEscape);
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, []);
-
-  const handleSelect = (nextStatus: RequestStatus) => {
-    onChange(nextStatus);
-    setIsOpen(false);
-  };
-
-  return (
-    <div
-      className="request-status-select"
-      ref={selectRef}
-      onClick={(event) => event.stopPropagation()}
-    >
-      <button
-        type="button"
-        className={`request-status ${getStatusClass(status)} ${
-          isOpen ? "request-status-open" : ""
-        }`}
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-      >
-        <span>{status}</span>
-
-        <img
-          className="request-status-arrow"
-          src={StatsArrow}
-          alt=""
-          aria-hidden="true"
-        />
-      </button>
-
-      {isOpen && (
-        <div className="request-status-menu" role="listbox">
-          {statuses.map((item) => (
-            <button
-              key={item}
-              type="button"
-              role="option"
-              aria-selected={status === item}
-              className={`request-status-option ${getStatusClass(item)} ${
-                status === item ? "active" : ""
-              }`}
-              onClick={() => handleSelect(item)}
-            >
-              <span>{item}</span>
-
-              {status === item && (
-                <span className="request-status-check">✓</span>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }

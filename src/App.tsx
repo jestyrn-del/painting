@@ -1,4 +1,8 @@
-import { AdminGate, Desk, Inbox, Detail, Recipient } from "./Inbox";
+import { AdminGate } from "./adminData";
+import AdminHome from "./pages/AdminHome/AdminHome";
+import AdminRequests from "./pages/AdminRequests/AdminRequests";
+import AdminRequestDetails from "./pages/AdminRequestDetails/AdminRequestDetails";
+import AdminEmailSettings from "./pages/ServiceSettings/AdminEmailSettings/AdminEmailSettings";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import Home from "./pages/Home";
@@ -28,15 +32,13 @@ export default function App() {
 
         <Route path="/admin-login" element={<AdminAuth />} />
         <Route element={<AdminGate />}>
-          <Route element={<Desk />}>
-            <Route
-              path="/admin/home"
-              element={<Navigate to="/admin/requests" replace />}
-            />
-            <Route path="/admin/requests" element={<Inbox />} />
-            <Route path="/admin/requests/:id" element={<Detail />} />
-            <Route path="/admin/services/email" element={<Recipient />} />
-          </Route>
+          <Route path="/admin/home" element={<AdminHome />} />
+          <Route path="/admin/requests" element={<AdminRequests />} />
+          <Route path="/admin/requests/:id" element={<AdminRequestDetails />} />
+          <Route
+            path="/admin/services/email"
+            element={<AdminEmailSettings />}
+          />
           <Route path="/admin/news" element={<AdminNews />} />
           <Route path="/admin/news/:id" element={<AdminNewsEdit />} />
           <Route path="/admin/me" element={<AdminMe />} />

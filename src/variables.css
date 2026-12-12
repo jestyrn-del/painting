@@ -1,0 +1,39 @@
+:root {
+    --ink: #000000;
+    --navy: #0e213b;
+    --white: #ffffff;
+    --paper: #f6f6f6;
+    --orange: #f6a71a;
+    --content-width: 93.75vw;
+    --text-xs: 0.9vw;
+    --text-sm: 1.1vw;
+    --text-md: 1.4vw;
+    --text-lg: 1.875vw;
+    --text-title: 3.125vw;
+
+    --dev-black: #030308;
+    --cookie-black: #1b3659;
+
+    --orange-hover: #c0dd18;
+    --orange-lock: #fd0000;
+
+    --paper-secondary: #D9D9D9;
+
+    font-family: "Onest";
+
+    /* Кабинет администратора */
+    --admin-page-padding: 4vh 6vh 10vh;
+    --admin-panel-gap: 4vh;
+    --admin-heading: 5.6vh;
+    --admin-body: 1.7vh;
+    --admin-caption: 1.5vh;
+    --admin-control-height: 5vh;
+    --admin-radius: 0.5vw;
+    --admin-line: 0.052083vw;
+    --admin-muted: #858585;
+    --admin-border: #dedede;
+    --admin-new: #e0e0e0;
+    --admin-working: #fff5b6;
+    --admin-complete: #d1fbb9;
+    --admin-attention: #ff9b9b;
+}

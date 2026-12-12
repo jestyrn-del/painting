@@ -7,10 +7,10 @@
   justify-content: space-between;
 
   width: 100%;
-  min-height: 5vh;
+  min-height: var(--admin-control-height);
   margin: 0 auto;
 
-  gap: 4vh;
+  gap: var(--admin-panel-gap);
 }
 
 /* Левая часть */
@@ -28,10 +28,10 @@
   justify-content: center;
 
   width: 7vh;
-  height: 5vh;
+  height: var(--admin-control-height);
 
   background: var(--white);
-  border-radius: 0.5vw;
+  border-radius: var(--admin-radius);
 }
 
 .admin-header-logo img {
@@ -47,17 +47,17 @@
   align-items: center;
   gap: 3vw;
 
-  height: 5vh;
+  height: var(--admin-control-height);
   padding: 0 2vw;
 
   background: var(--white);
-  border-radius: 0.5vw;
+  border-radius: var(--admin-radius);
 }
 
 .admin-header-nav a {
   color: var(--ink);
 
-  font-size: 1.7vh;
+  font-size: var(--admin-body);
   font-weight: 400;
 
   text-decoration: none;
@@ -76,14 +76,14 @@
 .admin-header-search {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 0.15625vw;
 
   min-width: 22vw;
-  height: 5vh;
+  height: var(--admin-control-height);
   padding: 0 2vh 0 1vh;
 
   background: var(--white);
-  border-radius: 0.5vw;
+  border-radius: var(--admin-radius);
 }
 
 .admin-header-search-icon {
@@ -100,7 +100,7 @@
   background: transparent;
 
   color: var(--navy);
-  font-size: 1.7vh;
+  font-size: var(--admin-body);
   font-weight: 500;
 }
 
@@ -115,7 +115,7 @@
   align-items: center;
   gap: 2vh;
 
-  height: 5vh;
+  height: var(--admin-control-height);
 }
 
 /* Кнопка */
@@ -124,16 +124,16 @@
   align-items: center;
   justify-content: center;
 
-  height: 5vh;
+  height: var(--admin-control-height);
   padding: 0 1.5vh;
 
   border: none;
-  border-radius: 0.5vw;
+  border-radius: var(--admin-radius);
 
   background: var(--orange);
   color: var(--navy);
 
-  font-size: 1.5vh;
+  font-size: var(--admin-caption);
   font-weight: 600;
 
   cursor: pointer;
@@ -150,14 +150,14 @@
   align-items: center;
   gap: 1vw;
 
-  height: 5vh;
+  height: var(--admin-control-height);
   padding: 0 2vh;
 
-  border-radius: 0.5vw;
+  border-radius: var(--admin-radius);
   background: var(--white);
 
   color: var(--navy);
-  font-size: 1.5vh;
+  font-size: var(--admin-caption);
   font-weight: 500;
 
   text-decoration: none;
@@ -170,4 +170,12 @@
   width: 2.5vh;
   height: 2.5vh;
   object-fit: contain;
+}
+.admin-header-profile span { max-width: 12vw; overflow: hidden; text-overflow: ellipsis; }
+@media (max-aspect-ratio: 3/2) {
+  .admin-header { flex-wrap: wrap; gap: 1vh; }
+  .admin-header-left { width: 100%; }
+  .admin-header-search { flex: 1; }
+  .admin-header-nav { gap: 2vw; }
+  .admin-header-nav a { font-size: 1.7vw; }
 }

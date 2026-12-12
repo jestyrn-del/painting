@@ -1,17 +1,45 @@
-
+import { admin } from "../../../api";
+import { useData } from "../../../adminData";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AdminHeader } from "../../../components/AdminHeader/AdminHeader";
 
 import "./AdminEmailSettings.css";
 
-import Arrow from '../../../../public/Assets/Common-Right-Arrow-Dark.svg';
+import Arrow from "../../../../public/Assets/Common-Right-Arrow-Dark.svg";
 
 type EmailStep = "input" | "confirmation" | "success";
 
 export default function AdminEmailSettings() {
-  const [email, setEmail] = useState("");
-  const [savedEmail, setSavedEmail] = useState("");
+  const { data, pending } = useData<{ email: string | null }>(
+    "/admin/email/recipient",
+  );
+  return data ? (
+    <Settings initial={data.email || ""} />
+  ) : (
+    <div className="admin-email-page">
+      <AdminHeader />
+      {pending}
+    </div>
+  );
+}
+function Settings({ initial }: { initial: string }) {
+  const [email, setEmail] = useState(initial);
+  const [busy, lock] = useState(false);
+  async function save() {
+    lock(true);
+    try {
+      await admin("/admin/email/recipient", "PUT", { email });
+      setSavedEmail(email);
+      setStep("success");
+      setMessage("");
+    } catch (e) {
+      setMessage((e as Error).message);
+    } finally {
+      lock(false);
+    }
+  }
+  const [savedEmail, setSavedEmail] = useState(initial);
   const [step, setStep] = useState<EmailStep>("input");
   const [message, setMessage] = useState("");
 
@@ -30,7 +58,6 @@ export default function AdminEmailSettings() {
       return;
     }
 
-    setSavedEmail(normalizedEmail);
     setEmail(normalizedEmail);
     setMessage("");
     setStep("confirmation");
@@ -60,15 +87,15 @@ export default function AdminEmailSettings() {
           <div className="admin-email-title-row">
             <h1>СЕРВИС EMAIL</h1>
 
-            <button
-              type="button"
-              className="admin-email-call-button"
-              onClick={() => {
-                window.location.href = "tel:+79282896222";
-              }}
-            >
-              сохранить изменения
-            </button>
+            {step === "input" && (
+              <button
+                className="admin-email-call-button"
+                form="recipient"
+                type="submit"
+              >
+                далее
+              </button>
+            )}
           </div>
         </div>
 
@@ -76,16 +103,22 @@ export default function AdminEmailSettings() {
           {step === "input" && (
             <>
               <p className="admin-email-description">
-                Введите адрес почты, на которую должен осуществляться
-                прием данных с сайта.
+                Введите адрес почты, на которую должен осуществляться прием
+                данных с сайта.
               </p>
 
-              <form className="admin-email-form" onSubmit={handleSave}>
+              <form
+                id="recipient"
+                className="admin-email-form"
+                onSubmit={handleSave}
+              >
                 <div className="admin-email-field">
                   <label htmlFor="admin-email-input">E-mail</label>
 
                   <input
                     id="admin-email-input"
+                    required
+                    maxLength={254}
                     type="email"
                     placeholder="example@mail.ru"
                     value={email}
@@ -100,7 +133,11 @@ export default function AdminEmailSettings() {
                   далее
                 </button>
 
-                <button type="button" className="admin-email-cancel" onClick={handleCancel}>
+                <button
+                  type="button"
+                  className="admin-email-cancel"
+                  onClick={handleCancel}
+                >
                   назад
                 </button>
               </form>
@@ -114,12 +151,27 @@ export default function AdminEmailSettings() {
           {step === "confirmation" && (
             <>
               <p className="admin-email-description">
-                Откройте письмо от 1602vkg, пришедшее на почту{" "}
-                <strong>{savedEmail}</strong>. Перейдите в нем по указанной
-                ссылке.
+                Подтвердите отправку уведомлений о новых заявках на{" "}
+                <strong>{email}</strong>.
               </p>
-
-              <button type="button" className="admin-email-cancel" onClick={handleEdit}>
+              <button
+                className="admin-email-save"
+                disabled={busy}
+                onClick={save}
+              >
+                Сохранить изменения
+              </button>
+              {message && (
+                <p role="alert" className="admin-email-message error">
+                  {message}
+                </p>
+              )}
+              <button
+                type="button"
+                className="admin-email-cancel"
+                disabled={busy}
+                onClick={handleEdit}
+              >
                 Изменить почту
               </button>
             </>
@@ -128,14 +180,19 @@ export default function AdminEmailSettings() {
           {step === "success" && (
             <>
               <p className="admin-email-description">
-                Сервис успешно интегрирован и подключен ко всем формам на сайте
+                Адрес сохранён. Уведомления будут отправляться на {savedEmail}.
               </p>
 
-              <button type="button" className="admin-email-cancel" onClick={handleEdit}>
+              <button
+                type="button"
+                className="admin-email-cancel"
+                disabled={busy}
+                onClick={handleEdit}
+              >
                 Изменить
               </button>
             </>
-           )}
+          )}
         </section>
       </main>
     </div>

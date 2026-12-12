@@ -1,3 +1,6 @@
+import { logout } from "../../api";
+import { useAdminEmail } from "../../adminData";
+import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 
@@ -16,14 +19,20 @@ function ArrowIcon() {
 }
 
 export default function AdminHome() {
+  const email = useAdminEmail();
+  const navigate = useNavigate();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
 
   return (
     <main className="admin-page">
-      <img className="admin-page-background" src={Background} alt="background" />
+      <img
+        className="admin-page-background"
+        src={Background}
+        alt="background"
+      />
 
       <header className="admin-home-header">
-        <Link to="/admin-home" className="admin-logo" aria-label="Главная">
+        <Link to="/admin/home" className="admin-logo" aria-label="Главная">
           <img src={Logo} alt="logo" />
         </Link>
 
@@ -37,12 +46,15 @@ export default function AdminHome() {
               aria-haspopup="true"
             >
               <Profile className="admin-profile-icon" aria-label="profile" />
-              <span>Геннадий К.</span>
+              <span>{email}</span>
             </button>
 
             {isProfileMenuOpen && (
               <div className="admin-profile-dropdown">
-                <Link to="/admin/me" onClick={() => setIsProfileMenuOpen(false)}>
+                <Link
+                  to="/admin/me"
+                  onClick={() => setIsProfileMenuOpen(false)}
+                >
                   Профиль
                 </Link>
 
@@ -50,7 +62,8 @@ export default function AdminHome() {
                   type="button"
                   onClick={() => {
                     setIsProfileMenuOpen(false);
-                    alert("Выход будет подключён после интеграции авторизации.");
+                    void logout();
+                    navigate("/admin-login", { replace: true });
                   }}
                 >
                   Выйти
@@ -71,25 +84,33 @@ export default function AdminHome() {
             </h1>
 
             <p>
-              Вносите необходимые изменения в сайт,<br/>
-              управляйте заявками, предоставляйте доступ<br/> 
+              Вносите необходимые изменения в сайт,
+              <br />
+              управляйте заявками, предоставляйте доступ
+              <br />
               сотрудникам для работы с сайтом
             </p>
 
             <div className="admin-hero-buttons">
-              <Link to="/admin/requests" className="admin-button admin-button-yellow">
-                опубликовать все изменения
+              <Link
+                to="/admin/requests"
+                className="admin-button admin-button-yellow"
+              >
+                открыть заявки
               </Link>
 
-              <Link to="/admin" className="admin-button admin-button-blue">
-                мой профиль
+              <Link
+                to="/admin/services/email"
+                className="admin-button admin-button-blue"
+              >
+                уведомления
               </Link>
             </div>
           </div>
 
           <div className="admin-hero-note">
-            <p>Опубликованные изменения отображаются на сайте</p>
-            <a href="#admin-footer">
+            <p>Заявки со всех форм доступны в кабинете</p>
+            <a href={import.meta.env.BASE_URL}>
               Открыть сайт <ArrowIcon />
             </a>
           </div>
@@ -99,19 +120,23 @@ export default function AdminHome() {
 
         <div className="admin-quick-links">
           <Link to={`/admin/forms`}>
-            Формы<ArrowIcon />
+            Формы
+            <ArrowIcon />
           </Link>
 
           <Link to={`/admin/news`}>
-            Новостной поток<ArrowIcon />
+            Новостной поток
+            <ArrowIcon />
           </Link>
 
-          <Link to={`/development`}>
-            Администраторы<ArrowIcon />
+          <Link to="/admin/list">
+            Администраторы
+            <ArrowIcon />
           </Link>
 
           <Link to={`/admin/requests`}>
-            Заявки<ArrowIcon />
+            Заявки
+            <ArrowIcon />
           </Link>
         </div>
       </section>

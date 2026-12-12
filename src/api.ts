@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 
-const root = "/api";
+const root = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/$/, "");
 const key = "painting.session";
 type Session = { accessToken: string; refreshToken: string };
 const session = (): Session | null =>

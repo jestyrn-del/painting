@@ -1,3 +1,6 @@
+import { logout } from "../../api";
+import { useAdminEmail } from "../../adminData";
+import { useNavigate } from "react-router-dom";
 import { NavLink, Link } from "react-router-dom";
 
 import "./AdminHeader.css";
@@ -7,10 +10,20 @@ import Profile from "../../../public/Assets/Common-profile.svg";
 import Search from "../../../public/Assets/Common-SearchIco.svg";
 
 export function AdminHeader() {
+  const email = useAdminEmail();
+  const navigate = useNavigate();
+  function signOut() {
+    void logout();
+    navigate("/admin-login", { replace: true });
+  }
   return (
     <header className="admin-header">
       <div className="admin-header-left">
-        <Link to="/admin/home" className="admin-header-logo" aria-label="Главная">
+        <Link
+          to="/admin/home"
+          className="admin-header-logo"
+          aria-label="Главная"
+        >
           <img src={Logo} alt="Логотип" />
         </Link>
 
@@ -22,19 +35,38 @@ export function AdminHeader() {
         </nav>
       </div>
 
-      <label className="admin-header-search">
-				<img className="admin-header-search-icon" src={Search} alt="S"/>
-        <input type="search" placeholder="Введите запрос для поиска" aria-label="Поиск"/>
-      </label>
+      <form
+        className="admin-header-search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          navigate("/admin/requests", {
+            state: {
+              query: String(new FormData(e.currentTarget).get("q") || ""),
+            },
+          });
+        }}
+      >
+        <img className="admin-header-search-icon" src={Search} alt="S" />
+        <input
+          type="search"
+          name="q"
+          placeholder="Введите запрос для поиска"
+          aria-label="Поиск"
+        />
+      </form>
 
       <div className="admin-header-actions">
-        <button type="button" className="admin-header-call-button">
-          опубликовать все изменения
+        <button
+          type="button"
+          className="admin-header-call-button"
+          onClick={signOut}
+        >
+          выйти
         </button>
 
         <Link to="/admin/me" className="admin-header-profile">
           <img src={Profile} alt="" />
-          <span>Геннадий К.</span>
+          <span>{email}</span>
         </Link>
       </div>
     </header>

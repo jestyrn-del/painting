@@ -1,21 +1,16 @@
+import { useData } from "../../adminData";
 import { Link } from "react-router-dom";
 import { AdminHeader } from "../../components/AdminHeader/AdminHeader";
 
 import "./AdminForms.css";
 
-import EmailIcon from '../../../public/Assets/Common-Share-Icon.svg';
-import Service from '../../../public/Assets/Common-Service.svg';
-import Danger from '../../../public/Assets/Common-Danger.svg';
+import EmailIcon from "../../../public/Assets/Common-Share-Icon.svg";
+import Service from "../../../public/Assets/Common-Service.svg";
+import Danger from "../../../public/Assets/Common-Danger.svg";
 
 type FormItem = {
   id: string;
   title: string;
-};
-
-type ServiceItem = {
-  id: string;
-  title: string;
-  active: boolean;
 };
 
 const forms: FormItem[] = [
@@ -25,13 +20,11 @@ const forms: FormItem[] = [
   { id: "visit", title: "Приехать на производство" },
 ];
 
-const services: ServiceItem[] = [
-  { id: "email", title: "E-mail", active: false },
-  { id: "max", title: "MAX", active: true },
-  { id: "telegram", title: "Telegram", active: true },
-];
-
 function AdminForms() {
+  const { data, pending } = useData<{ email: string | null }>(
+    "/admin/email/recipient",
+  );
+  const services = [{ id: "email", title: "E-mail", active: !!data?.email }];
   return (
     <div className="admin-forms-page">
       <AdminHeader />
@@ -41,7 +34,7 @@ function AdminForms() {
           <h1>ФОРМЫ</h1>
 
           <Link to="/admin/requests" className="admin-forms-primary-button">
-            сохранить изменения
+            перейти к заявкам
           </Link>
         </div>
 
@@ -63,7 +56,11 @@ function AdminForms() {
 
           <div className="admin-forms-grid">
             {forms.map((form) => (
-              <Link key={form.id} to={`/admin/forms/${form.id}`} className="admin-forms-card">
+              <Link
+                key={form.id}
+                to={`/admin/forms/${form.id}`}
+                className="admin-forms-card"
+              >
                 <img src={Service} alt="serv" />
                 <span>{form.title}</span>
               </Link>
@@ -76,25 +73,30 @@ function AdminForms() {
           <h2>ПОДКЛЮЧЕННЫЕ СЕРВИСЫ</h2>
 
           <div className="admin-forms-services-list">
-            {services.map((service) => (
-              <div className="admin-forms-service-row" key={service.id}>
-                <div className="admin-forms-service-info">
-                  <h3>{service.title}</h3>
+            {!data
+              ? pending
+              : services.map((service) => (
+                  <div className="admin-forms-service-row" key={service.id}>
+                    <div className="admin-forms-service-info">
+                      <h3>{service.title}</h3>
 
-                  <div className="admin-forms-service-status">
-                    {!service.active && <img src={Danger} alt="dan"/>}
+                      <div className="admin-forms-service-status">
+                        {!service.active && <img src={Danger} alt="dan" />}
 
-                    <span>
-                      {service.active ? "Активировано" : "Не активировано"}
-                    </span>
+                        <span>
+                          {service.active ? "Активировано" : "Не активировано"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <Link
+                      to={`/admin/services/${service.id}`}
+                      className="admin-forms-service-button"
+                    >
+                      настройки
+                    </Link>
                   </div>
-                </div>
-
-                <Link to={`/admin/services/${service.id}`} className="admin-forms-service-button">
-                  настройки
-                </Link>
-              </div>
-            ))}
+                ))}
           </div>
         </section>
       </main>
