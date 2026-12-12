@@ -1,19 +1,13 @@
+import { useApplication } from "../../api";
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { FormEvent } from "react";
 
 import "./RequestModal.css";
 
 type RequestModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit?: (data: {
-    name: string;
-    phone: string;
-    personalData: boolean;
-    advertising: boolean;
-  }) => void;
 };
 
 function formatPhone(value: string) {
@@ -58,9 +52,9 @@ function getPhoneCaretPosition(value: string, digitsBefore: number) {
 function RequestModal({
   isOpen,
   onClose,
-  onSubmit,
 }: RequestModalProps) {
   const [phone, setPhone] = useState("");
+  const { submit, busy, notice, clear } = useApplication("callback", () => setPhone(""));
   const phoneRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -107,19 +101,6 @@ function RequestModal({
     });
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const formData = new FormData(event.currentTarget);
-
-    onSubmit?.({
-      name: String(formData.get("name") || ""),
-      phone: String(formData.get("phone") || ""),
-      personalData: formData.get("personalData") === "on",
-      advertising: formData.get("advertising") === "on",
-    });
-  };
-
   if (!isOpen) return null;
 
   return createPortal(
@@ -136,7 +117,7 @@ function RequestModal({
           <button type="button" className="request-modal-close" onClick={onClose} aria-label="Закрыть окно"/>
         </div>
 
-        <form className="request-modal-form" onSubmit={handleSubmit}>
+        <form className="request-modal-form" onSubmit={submit} onInput={clear}>
           <div className="request-modal-fields">
             <label className="request-modal-field">
               <span>имя</span>
@@ -177,8 +158,9 @@ function RequestModal({
           </div>
 
           <div className="request-modal-submit">
-            <button type="submit">заказать звонок</button>
+            <button type="submit" disabled={busy}>заказать звонок</button>
           </div>
+        {notice && <p role="status">{notice}</p>}
         </form>
       </div>
     </div>,

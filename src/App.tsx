@@ -1,3 +1,4 @@
+import { AdminGate, Desk, Inbox, Detail, Recipient } from "./Inbox";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import Home from "./pages/Home";
@@ -5,17 +6,12 @@ import NotFoundPage from "./pages/NotFoundPage/NotFoundPage";
 import AboutPage from "./pages/AboutPage/AboutPage";
 
 import AdminAuth from "./pages/AdminAuth/AdminAuth";
-import AdminHome from "./pages/AdminHome/AdminHome";
 import AdminNews from "./pages/AdminNews/AdminNews";
 import AdminNewsEdit from "./pages/AdminNewsEdit/AdminNewsEdit";
 import AdminMe from "./pages/AdminMe/AdminMe";
 import AdminForms from "./pages/AdminForms/AdminForms";
-import AdminRequests from "./pages/AdminRequests/AdminRequests";
-import AdminRequestDetails from "./pages/AdminRequestDetails/AdminRequestDetails";
 
 import AdminList from "./pages/AdminList/AdminList";
-
-import AdminEmailSettings from "./pages/ServiceSettings/AdminEmailSettings/AdminEmailSettings";
 
 import CookieBanner from "./components/CookieBanner/CookieBanner";
 
@@ -31,18 +27,23 @@ export default function App() {
         <Route path="/about" element={<AboutPage />} />
 
         <Route path="/admin-login" element={<AdminAuth />} />
-        <Route path="/admin/home" element={<AdminHome />} />
-        <Route path="/admin/news" element={<AdminNews />} />
-        <Route path="/admin/news/:id" element={<AdminNewsEdit />} />
-        <Route path="/admin/me" element={<AdminMe />} />
-        <Route path="/admin/forms" element={<AdminForms />} />
-        <Route path="/admin/requests" element={<AdminRequests />} /> 
-        <Route path="/admin/requests/:id" element={<AdminRequestDetails />} />
+        <Route element={<AdminGate />}>
+          <Route element={<Desk />}>
+            <Route
+              path="/admin/home"
+              element={<Navigate to="/admin/requests" replace />}
+            />
+            <Route path="/admin/requests" element={<Inbox />} />
+            <Route path="/admin/requests/:id" element={<Detail />} />
+            <Route path="/admin/services/email" element={<Recipient />} />
+          </Route>
+          <Route path="/admin/news" element={<AdminNews />} />
+          <Route path="/admin/news/:id" element={<AdminNewsEdit />} />
+          <Route path="/admin/me" element={<AdminMe />} />
+          <Route path="/admin/forms" element={<AdminForms />} />
 
-        <Route path="/admin/services/email" element={<AdminEmailSettings />} />
-
-        <Route path="/admin/list" element={<AdminList />} />
-
+          <Route path="/admin/list" element={<AdminList />} />
+        </Route>
         <Route path="*" element={<Navigate to="/development" replace />} />
       </Routes>
 

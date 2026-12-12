@@ -615,9 +615,6 @@ export function Header() {
       <RequestModal
         isOpen={isRequestModalOpen}
         onClose={() => setIsRequestModalOpen(false)}
-        onSubmit={(data) => {
-          console.log(data);
-        }}
       />
     </header>
   );

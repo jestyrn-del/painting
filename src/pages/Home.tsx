@@ -911,9 +911,6 @@ function Production() {
         <ProductionVisitModal
           isOpen={isVisitModalOpen}
           onClose={() => setIsVisitModalOpen(false)}
-          onSubmit={(data) => {
-            console.log(data);
-          }}
         />
       </div>
     </section>

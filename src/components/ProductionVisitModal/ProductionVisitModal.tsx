@@ -1,7 +1,7 @@
+import { useApplication } from "../../api";
 import { useEffect, useRef, useState } from "react";
 
 import { createPortal } from "react-dom";
-import type { FormEvent } from "react";
 
 import "./ProductionVisitModal.css";
 
@@ -9,7 +9,6 @@ import "../../pages/Home.css";
 import "../../index.css";
 
 import Close from "../../../public/Assets/Common-Close.svg";
-
 
 function formatPhone(value: string) {
   let digits = value.replace(/\D/g, "");
@@ -50,23 +49,14 @@ function getPhoneCaretPosition(value: string, digitsBefore: number) {
   return value.length;
 }
 
-
-
 type ProductionVisitModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit?: (data: {
-    name: string;
-    phone: string;
-    date: string;
-    time: string;
-    personalData: boolean;
-    advertising: boolean;
-  }) => void;
 };
 
-function ProductionVisitModal({ isOpen, onClose, onSubmit,}: ProductionVisitModalProps) {
+function ProductionVisitModal({ isOpen, onClose }: ProductionVisitModalProps) {
   const [phone, setPhone] = useState("");
+  const { submit, busy, notice, clear } = useApplication("production-visit", () => setPhone(""));
   const phoneRef = useRef<HTMLInputElement>(null);
 
   const handlePhoneChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -109,21 +99,6 @@ function ProductionVisitModal({ isOpen, onClose, onSubmit,}: ProductionVisitModa
 
   if (!isOpen) return null;
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const formData = new FormData(event.currentTarget);
-
-    onSubmit?.({
-      name: String(formData.get("name") || ""),
-      phone: String(formData.get("phone") || ""),
-      date: String(formData.get("date") || ""),
-      time: String(formData.get("time") || ""),
-      personalData: formData.get("personalData") === "on",
-      advertising: formData.get("advertising") === "on",
-    });
-  };
-
   return createPortal(
     <div
       className="visit-modal-overlay"
@@ -142,7 +117,7 @@ function ProductionVisitModal({ isOpen, onClose, onSubmit,}: ProductionVisitModa
           </p>
         </div>
 
-        <form className="visit-modal-content" onSubmit={handleSubmit}>
+        <form className="visit-modal-content" onSubmit={submit} onInput={clear}>
 
           <div className="visit-form-row">
             <label className="visit-form-field">
@@ -219,9 +194,10 @@ function ProductionVisitModal({ isOpen, onClose, onSubmit,}: ProductionVisitModa
           </label>
           </div>
 
-          <button type="submit" className="visit-modal-submit">
+          <button type="submit" disabled={busy} className="visit-modal-submit">
             отправить данные
           </button>
+        {notice && <p role="status">{notice}</p>}
         </form>
       </div>
     </div>,

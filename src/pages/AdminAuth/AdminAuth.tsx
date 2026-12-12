@@ -1,3 +1,4 @@
+import {login} from "../../api";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -25,8 +26,8 @@ export default function AdminAuth() {
     setIsLoading(true);
 
     try {
-      console.log("Email:", email);
-      navigate("/admin/home");
+      await login(email.trim(),password);
+      navigate("/admin/requests",{replace:true});
     } 
     catch (error) {
       setError(error instanceof Error ? error.message : "Не удалось выполнить вход. Проверьте данные.");

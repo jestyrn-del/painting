@@ -1,3 +1,4 @@
+import {useApplication} from "../../api";
 import { useState, useRef } from 'react';
 
 import './ContactsInputPart.css';
@@ -71,7 +72,7 @@ function ContactsInput({
   onClose
 }: ContactsInputProps) {
   const [files, setFiles] = useState<File[]>([]);
-  const [submitted, setSubmitted] = useState(false);
+  const {submit,busy,notice,clear} = useApplication("calculation",()=>{setPhone("");setFiles([])},files);
 
   const showTypeSelector = direction === "Оборудование" || direction === "Продукция";
 
@@ -149,17 +150,14 @@ function ContactsInput({
       
       <form
         className="contact-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          setSubmitted(true);
-        }}
+        onSubmit={submit} onInput={clear}
       >
 
         <div className={`contact-fields-grid ${showTypeSelector ? "has-type-selector" : ""}`}>
           <label className="contact-field direction-field">
             <span>направление</span>
             <select
-              value={direction}
+              name="direction" value={direction}
               onChange={(e) => {
                 setDirection(e.target.value);
                 setEquipmentType("");
@@ -179,7 +177,7 @@ function ContactsInput({
               </span>
 
               <select
-                value={equipmentType}
+                name="equipmentType" value={equipmentType}
                 onChange={(e) => setEquipmentType(e.target.value)}
                 required
               >
@@ -204,24 +202,24 @@ function ContactsInput({
             <span>телефон</span>
             <div className="phone-input-wrap">
               <span className="phone-flag" aria-hidden="true" />
-              <input ref={phoneRef} type="tel" inputMode="numeric" autoComplete="tel" placeholder="+7 (999) 999 99 99" value={phone} onChange={handlePhoneChange} required />
+              <input ref={phoneRef} name="phone" type="tel" inputMode="numeric" autoComplete="tel" placeholder="+7 (999) 999 99 99" value={phone} onChange={handlePhoneChange} required />
             </div>
           </label>
 
           <label className="contact-field email-field">
             <span>e-mail</span>
-            <input type="email" placeholder="Ваша почта" />
+            <input name="email" type="email" placeholder="Ваша почта" />
           </label>
 
           <label className="contact-field name-field">
             <span>имя</span>
-            <input type="text" placeholder="Ваше имя" required />
+            <input name="name" type="text" placeholder="Ваше имя" required />
           </label>
         </div>
 
         <label className="contact-field-full">
           <span>комментарий</span>
-          <textarea placeholder="Напишите любые уточнения для расчёта" rows={3} />
+          <textarea placeholder="Напишите любые уточнения для расчёта" name="comment" rows={3} />
         </label>
 
         <div className="contact-form-file">
@@ -269,7 +267,7 @@ function ContactsInput({
 
         <div className="contact-submit-row">
           <label className="contact-form-agreement">
-            <input type="checkbox" required />
+            <input name="personalData" type="checkbox" required />
             <span>
               <p>
                 Нажимая кнопку, вы соглашаетесь {" "}
@@ -282,7 +280,7 @@ function ContactsInput({
             </span>
           </label>
           <label className="contact-form-agreement">
-            <input type="checkbox" />
+            <input name="advertising" type="checkbox" />
             <span>
               <p>
                 Нажимая кнопку, вы также даете <a>согласие</a><br/>
@@ -292,15 +290,11 @@ function ContactsInput({
           </label>
         </div>
 
-        <button className="button button--orange-bgr" type="submit">
+        <button className="button button--orange-bgr" type="submit" disabled={busy}>
           получить расчёт
         </button>
 
-        {submitted && (
-          <p role="status">
-            Демонстрационная форма. Отправка на сервер пока не настроена.
-          </p>
-        )}
+        {notice && <p role="status">{notice}</p>}
       </form>
     </>
   );
