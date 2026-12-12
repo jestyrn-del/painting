@@ -5,6 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "demo:build": "tsc -b && node demo/build.mjs",
+    "demo:local": "npm run demo:build && docker compose -f compose.demo.yml up -d --wait web",
+    "demo": "npm run demo:build && docker compose -f compose.demo.yml up --force-recreate --abort-on-container-exit",
+    "demo:stop": "docker compose -f compose.demo.yml down",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"

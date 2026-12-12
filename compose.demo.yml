@@ -1,0 +1,29 @@
+name: painting-demo
+services:
+  web:
+    image: nginx:alpine
+    volumes:
+      - ./dist:/usr/share/nginx/html:ro
+      - ./demo/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:4173:8080"
+    networks: [default, mvp]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          wget -Y off -qO- http://127.0.0.1:8080/index.html | grep -q 'id="root"' &&
+          wget -Y off -SO- http://127.0.0.1:8080/api/requests 2>&1 | grep -q '401'
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    depends_on:
+      web:
+        condition: service_healthy
+    command: ["tunnel", "--no-autoupdate", "--protocol", "http2", "--url", "http://web:8080"]
+networks:
+  mvp:
+    external: true
+    name: painting-mvp_default
