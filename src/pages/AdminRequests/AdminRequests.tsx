@@ -1,4 +1,8 @@
 import {
+  StatusMenu,
+  ArchiveDialog,
+} from "../../components/RequestActions/RequestActions";
+import {
   useLayoutEffect,
   useCallback,
   useMemo,
@@ -17,39 +21,21 @@ import {
 } from "../../components/RequestsFilter/RequestsFilter";
 
 import SearchIcon from "../../../public/Assets/Common-SearchIco.svg";
-import StatsArrow from "../../../public/Assets/Header-arrow-down-Dark.svg";
-
 import {
   useData,
   types,
   statuses as labels,
-  manualStatuses,
-  type RequestStatus,
+  codes,
   type RequestSummary,
   archiveRequest,
   changeStatus,
 } from "../../adminData";
-const statuses = [...manualStatuses];
+
 type RequestContextMenu = {
   requestId: string;
   x: number;
   y: number;
 } | null;
-
-const getStatusClass = (status: RequestStatus) => {
-  switch (status) {
-    case "В работе":
-      return "status-in-progress";
-    case "Не начат":
-      return "status-not-started";
-    case "Завершено":
-      return "status-completed";
-    case "Отменено":
-      return "status-cancelled";
-    default:
-      return "";
-  }
-};
 
 export default function AdminRequests() {
   const navigate = useNavigate();
@@ -64,6 +50,7 @@ export default function AdminRequests() {
     setContextMenu(null);
     try {
       await action();
+      if (archive) window.dispatchEvent(new Event("requests-changed"));
       reload();
     } catch (e) {
       setError((e as Error).message);
@@ -74,13 +61,24 @@ export default function AdminRequests() {
   const { data, pending, reload } = useData<RequestSummary[]>(
     archive ? "/requests?archived=true" : "/requests",
   );
+  useEffect(() => {
+    const refresh = () => reload();
+    window.addEventListener("focus", refresh);
+    const timer = setInterval(() => {
+      if (!document.hidden) refresh();
+    }, 30000);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      clearInterval(timer);
+    };
+  }, [reload]);
   const { state } = useLocation();
   const searchQuery: string = state?.query || "";
   function setSearchQuery(query: string) {
     navigate("/admin/requests", { replace: true, state: { query } });
   }
   const [searchOpen, setSearchOpen] = useState(false);
-  const [onlyNew, toggle] = useState(false);
+
   const requests = useMemo(
     () =>
       (data || []).map((i) => {
@@ -122,12 +120,7 @@ export default function AdminRequests() {
     navigate(`/admin/requests/${id}`);
   };
 
-  // Список доступных форм
-  const availableForms = useMemo(
-    () => [...new Set(requests.map((item) => item.form))],
-    [requests],
-  );
-
+  const availableForms = Object.values(types);
   // Список доступных направлений
   const availableDirections = useMemo(
     () => [...new Set(requests.map((item) => item.direction).filter(Boolean))],
@@ -169,14 +162,13 @@ export default function AdminRequests() {
         .toLowerCase();
 
       return (
-        (!onlyNew || request.status === "New") &&
         matchesForm &&
         matchesDirection &&
         matchesDate &&
         (!query || searchableText.includes(query))
       );
     });
-  }, [requests, requestFilters, searchQuery, onlyNew]);
+  }, [requests, requestFilters, searchQuery]);
 
   // Открытие контекстного меню
   const handleContextMenu = (
@@ -212,14 +204,10 @@ export default function AdminRequests() {
     setContextMenu(null);
   };
 
+  const [target, setTarget] = useState<string | null>(null);
   function deleteRequest(id: string) {
-    if (
-      window.confirm(
-        archive ? "Восстановить заявку?" : "Убрать заявку из списка в архив?",
-      )
-    )
-      void apply(() => archiveRequest(id, !archive));
-    else setContextMenu(null);
+    setContextMenu(null);
+    setTarget(id);
   }
   useEffect(() => {
     if (!contextMenu) return;
@@ -257,7 +245,11 @@ export default function AdminRequests() {
   return (
     <>
       <main className="admin-requests">
-        <AdminHeader />
+        <AdminHeader
+          newCount={
+            archive ? undefined : data?.filter((x) => x.status === "New").length
+          }
+        />
 
         <section className="admin-requests-content">
           <div className="admin-requests-toolbar">
@@ -270,32 +262,13 @@ export default function AdminRequests() {
                 className="admin-requests-filter-button"
                 onClick={() => {
                   showArchive(!archive);
-                  toggle(false);
+                  setRequestFilters({ form: "", direction: "", date: "" });
                   setSearchQuery("");
                   setContextMenu(null);
                 }}
               >
                 {archive ? "К заявкам" : "Архив"}
               </button>
-              <button
-                type="button"
-                className="admin-requests-errors"
-                aria-pressed={onlyNew}
-                onClick={() => toggle(!onlyNew)}
-              >
-                {onlyNew ? "Все заявки" : "Только новые"}
-                <span className="admin-requests-errors-count">
-                  {requests.filter((i) => i.status === "New").length}
-                </span>
-              </button>
-              <button
-                type="button"
-                className="admin-requests-filter-button"
-                onClick={reload}
-              >
-                Обновить
-              </button>
-
               <button
                 type="button"
                 className="admin-requests-filter-button"
@@ -397,30 +370,19 @@ export default function AdminRequests() {
                     <td>
                       <span className="request-form-name">{request.form}</span>
 
-                      {!request.archivedAt &&
-                      !busy &&
-                      statuses.some((t) => t === labels[request.status]) ? (
-                        <RequestStatusSelect
-                          status={labels[request.status] as RequestStatus}
-                          statuses={statuses}
-                          onChange={(status) =>
-                            apply(() =>
-                              changeStatus(request.id, request.status, status),
-                            )
-                          }
-                        />
-                      ) : (
-                        <span
-                          className={
-                            "request-status " +
-                            (request.status === "Sending"
-                              ? "status-in-progress"
-                              : "status-completed")
-                          }
-                        >
-                          {labels[request.status]}
-                        </span>
-                      )}
+                      <StatusMenu
+                        value={labels[request.status]}
+                        disabled={
+                          busy ||
+                          !!request.archivedAt ||
+                          !Object.values(codes).includes(request.status)
+                        }
+                        onChange={(label) =>
+                          apply(() =>
+                            changeStatus(request.id, request.status, label),
+                          )
+                        }
+                      />
                     </td>
 
                     <td>{request.name}</td>
@@ -428,7 +390,9 @@ export default function AdminRequests() {
                     <td>{request.phone}</td>
                     <td>{request.direction}</td>
                     <td>{request.product}</td>
-                    <td>{request.message}</td>
+                    <td>
+                      <span className="request-comment">{request.message}</span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -452,6 +416,16 @@ export default function AdminRequests() {
           )}
         </section>
       </main>
+      {target && (
+        <ArchiveDialog
+          restore={archive}
+          onCancel={() => setTarget(null)}
+          onConfirm={() => {
+            setTarget(null);
+            void apply(() => archiveRequest(target, !archive));
+          }}
+        />
+      )}
       {contextMenu &&
         createPortal(
           <div
@@ -479,121 +453,11 @@ export default function AdminRequests() {
               className="request-context-menu-item request-context-menu-delete"
               onClick={() => deleteRequest(contextMenu.requestId)}
             >
-              {archive ? "Восстановить" : "Удалить в архив"}
+              {archive ? "Восстановить" : "Удалить"}
             </button>
           </div>,
           document.body,
         )}
     </>
-  );
-}
-
-type RequestStatusSelectProps = {
-  status: RequestStatus;
-  statuses: RequestStatus[];
-  onChange: (status: RequestStatus) => void;
-};
-
-function RequestStatusSelect({
-  status,
-  statuses,
-  onChange,
-}: RequestStatusSelectProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [above, setAbove] = useState(false);
-  const selectRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        selectRef.current &&
-        !selectRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleEscape);
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, []);
-
-  const handleSelect = (nextStatus: RequestStatus) => {
-    onChange(nextStatus);
-    setIsOpen(false);
-  };
-
-  return (
-    <div
-      className="request-status-select"
-      ref={selectRef}
-      onClick={(event) => event.stopPropagation()}
-    >
-      <button
-        type="button"
-        className={`request-status ${getStatusClass(status)} ${
-          isOpen ? "request-status-open" : ""
-        }`}
-        onClick={(e) => {
-          const bottom =
-            e.currentTarget
-              .closest(".admin-requests-table-wrap")
-              ?.getBoundingClientRect().bottom ?? innerHeight;
-          setAbove(
-            e.currentTarget.getBoundingClientRect().bottom +
-              innerHeight * 0.23 >
-              Math.min(bottom, innerHeight),
-          );
-          setIsOpen((prev) => !prev);
-        }}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-      >
-        <span>{status}</span>
-
-        <img
-          className="request-status-arrow"
-          src={StatsArrow}
-          alt=""
-          aria-hidden="true"
-        />
-      </button>
-
-      {isOpen && (
-        <div
-          className={
-            above ? "request-status-menu above" : "request-status-menu"
-          }
-          role="listbox"
-        >
-          {statuses.map((item) => (
-            <button
-              key={item}
-              type="button"
-              role="option"
-              aria-selected={status === item}
-              className={`request-status-option ${getStatusClass(item)} ${
-                status === item ? "active" : ""
-              }`}
-              onClick={() => handleSelect(item)}
-            >
-              <span>{item}</span>
-
-              {status === item && (
-                <span className="request-status-check">✓</span>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, Outlet, useOutletContext } from "react-router-dom";
 import { admin } from "./api";
 export function useAdminEmail() {
@@ -35,33 +35,38 @@ export type RequestSummary = Omit<
 >;
 export const types: Record<string, string> = {
   callback: "Обратный звонок",
-  calculation: "Расчёт",
+  calculation: "Расчёт стоимости",
   production_visit: "Визит на производство",
 };
-export const statuses: Record<string, string> = {
+export const statuses: Record<string, RequestStatus> = {
   New: "Не начат",
   InProgress: "В работе",
   Completed: "Завершено",
   Cancelled: "Отменено",
-  Called: "Звонок записан",
-  Sending: "Отправляется",
-  Answered: "Ответ отправлен",
+  Called: "Завершено",
+  Sending: "В работе",
+  Answered: "Завершено",
 };
 export function useData<T>(path: string) {
   const [data, set] = useState<T>();
   const [error, fail] = useState("");
   const [version, refresh] = useState(0);
+  useEffect(() => set(undefined), [path]);
+  const reload = useCallback(() => refresh((n) => n + 1), []);
   useEffect(() => {
     let current = true;
     fail("");
-    set(undefined);
+
     admin(path)
       .then((r) => r.json())
       .then((d) => {
         if (current) set(d);
       })
       .catch((e) => {
-        if (current) fail(e.message);
+        if (current) {
+          set(undefined);
+          fail(e.message);
+        }
       });
     return () => {
       current = false;
@@ -69,7 +74,7 @@ export function useData<T>(path: string) {
   }, [path, version]);
   return {
     data,
-    reload: () => refresh((n) => n + 1),
+    reload,
     pending: error ? (
       <p role="alert">
         {error} <button onClick={() => refresh((n) => n + 1)}>Повторить</button>
@@ -101,7 +106,7 @@ export const manualStatuses = [
   "Отменено",
 ] as const;
 export type RequestStatus = (typeof manualStatuses)[number];
-const codes: Record<RequestStatus, string> = {
+export const codes: Record<RequestStatus, string> = {
   "Не начат": "New",
   "В работе": "InProgress",
   Завершено: "Completed",

@@ -1,3 +1,4 @@
+import {RequestCount} from "../../components/AdminHeader/AdminHeader";
 
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -53,7 +54,7 @@ export default function AdminMe() {
           <Link to="/admin/forms">Формы</Link>
           <Link to="/admin/news">Новостной поток</Link>
           <Link to="/admin/users">Администраторы</Link>
-          <Link to="/admin/requests">Заявки</Link>
+          <Link className="header-requests" to="/admin/requests">Заявки<RequestCount/></Link>
         </nav>
 
         <div className="admin-me-header-actions">

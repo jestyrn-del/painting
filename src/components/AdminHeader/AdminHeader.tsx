@@ -1,4 +1,5 @@
-import { logout } from "../../api";
+import { useEffect, useState } from "react";
+import { admin, logout } from "../../api";
 import { useAdminEmail } from "../../adminData";
 import { useNavigate } from "react-router-dom";
 import { NavLink, Link } from "react-router-dom";
@@ -9,7 +10,46 @@ import Logo from "../../../public/Assets/Common-Logo-Veteran.svg";
 import Profile from "../../../public/Assets/Common-profile.svg";
 import Search from "../../../public/Assets/Common-SearchIco.svg";
 
-export function AdminHeader() {
+export function RequestCount({ value }: { value?: number }) {
+  const [count, setCount] = useState<number>();
+  useEffect(() => {
+    if (value !== undefined) return;
+    let generation = 0;
+    const refresh = async () => {
+      const current = ++generation;
+      try {
+        const result = await (await admin("/requests/new-count")).json();
+        if (current === generation) setCount(result.count);
+      } catch {
+        if (current === generation) setCount(undefined);
+      }
+    };
+    void refresh();
+    const timer = setInterval(() => {
+      if (!document.hidden) void refresh();
+    }, 30000);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("requests-changed", refresh);
+    return () => {
+      ++generation;
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("requests-changed", refresh);
+    };
+  }, [value]);
+  const total = value ?? count;
+  return total === undefined ? null : (
+    <span
+      className="request-count"
+      aria-live="polite"
+      aria-label={"Не начат: " + total}
+      title="Не начат"
+    >
+      {total}
+    </span>
+  );
+}
+export function AdminHeader({ newCount }: { newCount?: number }) {
   const email = useAdminEmail();
   const navigate = useNavigate();
   function signOut() {
@@ -31,7 +71,10 @@ export function AdminHeader() {
           <NavLink to="/admin/forms">Формы</NavLink>
           <NavLink to="/admin/news">Новостной поток</NavLink>
           <NavLink to="/admin/list">Администраторы</NavLink>
-          <NavLink to="/admin/requests">Заявки</NavLink>
+          <NavLink className="header-requests" to="/admin/requests">
+            Заявки
+            <RequestCount value={newCount} />
+          </NavLink>
         </nav>
       </div>
 

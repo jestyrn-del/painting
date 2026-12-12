@@ -1,10 +1,12 @@
+import {
+  StatusMenu,
+  ArchiveDialog,
+} from "../../components/RequestActions/RequestActions";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { AdminHeader } from "../../components/AdminHeader/AdminHeader";
 
 import "./AdminRequestDetails.css";
-
-import Arrow from "../../../public/Assets/Header-arrow-down-Dark.svg";
 
 import LinkIco from "../../../public/Assets/Common-LinkIco.svg";
 import ListIco from "../../../public/Assets/Common-ListIco.svg";
@@ -22,8 +24,7 @@ import {
   useData,
   types,
   statuses as labels,
-  manualStatuses as statuses,
-  type RequestStatus,
+  codes,
   type Item,
   archiveRequest,
   changeStatus,
@@ -40,7 +41,14 @@ export function AdminRequestDetails() {
         {pending}
       </main>
     );
-  return <Card key={id} item={data} path={path} reload={reload} />;
+  return (
+    <Card
+      key={id + data.status + data.updatedAt}
+      item={data}
+      path={path}
+      reload={reload}
+    />
+  );
 }
 function Card({
   item,
@@ -55,7 +63,7 @@ function Card({
   const [busy, lock] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState(labels[item.status]);
-  const [isStatusOpen, setIsStatusOpen] = useState(false);
+  const [dialog, setDialog] = useState(false);
   const [message, setMessage] = useState("");
   const [saved, setSaved] = useState(labels[item.status]);
   const editable = !item.archivedAt && !item.reply && item.status !== "Sending";
@@ -74,22 +82,16 @@ function Card({
     }
   }
   const handleDelete = () => {
-    if (
-      confirm(
-        item.archivedAt ? "Восстановить заявку?" : "Убрать заявку в архив?",
-      )
-    )
-      void run(async () => {
-        await archiveRequest(item.id, !item.archivedAt);
-        navigate("/admin/requests");
-      });
+    setDialog(false);
+    void run(async () => {
+      await archiveRequest(item.id, !item.archivedAt);
+      navigate("/admin/requests");
+    });
   };
   const handleSave = () =>
     run(async () => {
-      const previous = Object.keys(labels).find(
-        (key) => labels[key] === saved,
-      )!;
-      await changeStatus(item.id, previous, status as RequestStatus);
+      await changeStatus(item.id, codes[saved], status);
+      window.dispatchEvent(new Event("requests-changed"));
       setSaved(status);
     });
   const handleSend = () =>
@@ -99,6 +101,7 @@ function Card({
         text: message,
         html: editor.getHTML(),
       });
+      window.dispatchEvent(new Event("requests-changed"));
       reload();
     });
   async function download(id: string, name: string) {
@@ -162,6 +165,13 @@ function Card({
     <main className="admin-request-details">
       <AdminHeader />
 
+      {dialog && (
+        <ArchiveDialog
+          restore={!!item.archivedAt}
+          onCancel={() => setDialog(false)}
+          onConfirm={handleDelete}
+        />
+      )}
       <section className="request-details-content">
         {/* Верхняя панель */}
         <div className="request-details-top">
@@ -221,8 +231,10 @@ function Card({
               </div>
 
               <div className="request-info-row">
-                <span>Дополнительная инфо:</span>
-                <p>{item.comment || "—"}</p>
+                <span>Текст запроса:</span>
+                <p className="request-full-comment" tabIndex={0}>
+                  {item.comment || "—"}
+                </p>
               </div>
 
               <div className="request-info-row">
@@ -263,7 +275,7 @@ function Card({
               disabled={busy || item.status === "Sending"}
               className="request-delete-button"
               type="button"
-              onClick={handleDelete}
+              onClick={() => setDialog(true)}
             >
               {item.archivedAt ? "Восстановить заявку" : "Удалить заявку"}
             </button>
@@ -275,47 +287,19 @@ function Card({
             <div className="request-status-details-block">
               <label>Задать тег</label>
 
-              <div className="request-status-details-wrapper">
-                <button
-                  type="button"
-                  className={`request-status-details-select status-${statusClass(status)}`}
-                  disabled={!editable || busy}
-                  onClick={() => setIsStatusOpen((prev) => !prev)}
-                >
-                  <span>{status}</span>
-                  <img
-                    className={`request-status-details-arrow ${isStatusOpen ? "open" : ""}`}
-                    src={Arrow}
-                    alt="arrow"
-                  />
-                </button>
-
-                {isStatusOpen && (
-                  <div className="request-status-details-options">
-                    {statuses.map((item) => (
-                      <button
-                        type="button"
-                        key={item}
-                        className={`request-status-details-option status-${statusClass(item)}`}
-                        onClick={() => {
-                          setStatus(item);
-                          setIsStatusOpen(false);
-                        }}
-                      >
-                        {item}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <StatusMenu
+                detail
+                value={status}
+                onChange={setStatus}
+                disabled={!editable || busy}
+              />
             </div>
-
             {/* Редактор ответа */}
             <div className="request-reply-block">
               <label>
                 {item.email
                   ? item.reply
-                    ? labels[item.status]
+                    ? "Ответ клиенту"
                     : "Ответить"
                   : "Результат звонка"}
               </label>
@@ -514,22 +498,6 @@ function Card({
       </section>
     </main>
   );
-}
-
-function statusClass(status: string) {
-  switch (status) {
-    case "Отправляется":
-    case "В работе":
-      return "in-progress";
-    case "Не начат":
-      return "not-started";
-    case "Ответ отправлен":
-    case "Звонок записан":
-    case "Завершено":
-      return "completed";
-    case "Отменено":
-      return "cancelled";
-  }
 }
 
 export default AdminRequestDetails;

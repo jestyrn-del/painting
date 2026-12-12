@@ -284,3 +284,7 @@
   background: var(--orange);
   color: var(--white);
 }
+.request-filters-actions {gap:1.5625vw}
+.request-filters-reset {border:0;background:var(--paper);color:var(--navy);font-size:1.8vh;min-height:var(--admin-control-height);padding:0 2vw;border-radius:var(--admin-radius);cursor:pointer}
+.filter-select-dropdown {max-height:32vh}
+.filter-calendar {right:auto;left:calc(100% + 1vw);top:auto;bottom:0}

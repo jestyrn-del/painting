@@ -172,10 +172,24 @@
   object-fit: contain;
 }
 .admin-header-profile span { max-width: 12vw; overflow: hidden; text-overflow: ellipsis; }
-@media (max-aspect-ratio: 3/2) {
+@media (max-aspect-ratio: 5/4) {
   .admin-header { flex-wrap: wrap; gap: 1vh; }
   .admin-header-left { width: 100%; }
   .admin-header-search { flex: 1; }
   .admin-header-nav { gap: 2vw; }
-  .admin-header-nav a { font-size: 1.7vw; }
+  .admin-header-nav a { font-size: 1.4vw; }
 }
+
+@font-face {
+ font-family:"Mazzard M";
+ src:url("../../../public/Assets/Fonts/Mazzard/MazzardM-Medium.ttf") format("truetype");
+ font-weight:500;
+ font-display:swap;
+}
+.header-requests {display:inline-flex;align-items:center;gap:.3125vw}
+@media (min-aspect-ratio: 5/4) {
+ .admin-header-nav a {font-size:.9375vw;line-height:1.171875vw}
+ .admin-header {gap:1vw}
+ .admin-header-nav {gap:2vw}
+}
+.request-count {display:inline-grid;place-items:center;min-width:1.425vw;height:1.425vw;padding:0 .2vw;margin:.295vw;border-radius:1vw;background:var(--orange);color:var(--ink);font:500 .782vw/.9375vw "Mazzard M",Onest,sans-serif}

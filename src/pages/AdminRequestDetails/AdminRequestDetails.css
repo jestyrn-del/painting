@@ -145,76 +145,6 @@
 }
 
 /* Статус */
-.request-status-details-wrapper {
-  position: relative;
-}
-
-.request-status-details-select {
-  width: 10vw;
-  height: var(--admin-control-height);
-  padding: 0 1vw;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border: none;
-  border-radius: var(--admin-radius);
-  font-size: var(--admin-caption);
-  font-weight: 400;
-  cursor: pointer;
-}
-
-.status-in-progress {
-  background: var(--admin-working);
-}
-
-.status-not-started {
-  background: var(--admin-new);
-}
-
-.status-completed {
-  background: var(--admin-complete);
-}
-
-.status-cancelled {
-  background: #ffd3c4;
-}
-
-.request-status-details-arrow {
-  width: var(--admin-caption);
-  height: var(--admin-caption);
-  transition: transform 0.2s ease;
-}
-
-.request-status-details-arrow.open {
-  transform: rotate(180deg);
-}
-
-.request-status-details-options {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 0.5vw);
-  left: 0;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  background-color: var(--white);
-  gap: var(--admin-radius);
-  padding: var(--admin-radius);
-  border-radius: var(--admin-radius);
-  box-shadow: 0 0.10417vw 0.52083vw rgba(0, 0, 0, 0.1);
-}
-
-.request-status-details-option {
-  width: 100%;
-  min-height: var(--admin-control-height);
-  padding: 0 1vw;
-  border: none;
-  border-radius: var(--admin-radius);
-  text-align: left;
-  font-size: 1.8vh;
-  cursor: pointer;
-}
-
 /* Редактор */
 .request-editor {
   width: 100%;
@@ -319,7 +249,7 @@
 .request-editor-input a { color: var(--navy); text-decoration: underline; }
 .request-editor-toolbar button.active { color: var(--orange); }
 .request-navigation-active:disabled { opacity: .55; cursor: default; }
-.request-status-details-select { width: auto; min-width: 10vw; gap: 1vw; }
+
 .attachment { padding: 1vh 1vw; border: 0; font-size: var(--admin-body); border-radius: var(--admin-radius); cursor: pointer; }
 .request-response p, .admin-request-details [role=alert] { font-size: var(--admin-body); }
 .admin-request-details [role=alert] { color: var(--orange-lock); }
@@ -332,3 +262,6 @@
   .request-details-columns, .request-details-top { flex-direction: column; gap: 3vh; }
   .request-response, .request-customer-info { width: 100%; }
 }
+.request-info-row > span {flex:0 0 15vw}
+.request-info-row > p {flex:1}
+.request-full-comment {max-height:23vh;overflow-y:auto;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap;scrollbar-width:thin;padding-right:.5vw}

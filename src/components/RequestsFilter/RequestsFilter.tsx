@@ -1,5 +1,5 @@
-
 import { useEffect, useMemo, useState } from "react";
+import { types } from "../../adminData";
 import "./RequestsFilter.css";
 
 import Close from "../../../public/Assets/Common-Close.svg";
@@ -19,13 +19,6 @@ type RequestFiltersPopupProps = {
   onChange: (filters: RequestFilters) => void;
   onClose: () => void;
 };
-
-const defaultForms = [
-  "Расчет стоимости",
-  "Расчет стоимости поп-ап",
-  "Заказать звонок",
-  "Приехать на производство",
-];
 
 const weekdays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 
@@ -183,8 +176,18 @@ function Calendar({
         </span>
 
         <div className="filter-calendar-arrows">
-          <button type="button" className="filter-calendar-arrow previous" onClick={() => changeMonth(-1)} aria-label="Предыдущий месяц"/>
-          <button type="button" className="filter-calendar-arrow next" onClick={() => changeMonth(1)} aria-label="Следующий месяц"/>
+          <button
+            type="button"
+            className="filter-calendar-arrow previous"
+            onClick={() => changeMonth(-1)}
+            aria-label="Предыдущий месяц"
+          />
+          <button
+            type="button"
+            className="filter-calendar-arrow next"
+            onClick={() => changeMonth(1)}
+            aria-label="Следующий месяц"
+          />
         </div>
       </div>
 
@@ -227,17 +230,7 @@ export function RequestFiltersPopup({
   onChange,
   onClose,
 }: RequestFiltersPopupProps) {
-  const availableForms = useMemo(
-    () => [...new Set([...defaultForms, ...forms])],
-    [forms],
-  );
-
-  const [filters, setFilters] = useState<RequestFilters>(() => ({
-    form: initialFilters.form || availableForms[0] || "",
-    direction: initialFilters.direction || directions[0] || "",
-    date: initialFilters.date || formatDate(new Date()),
-  }));
-
+  const [filters, setFilters] = useState<RequestFilters>(initialFilters);
   const [openDropdown, setOpenDropdown] = useState<
     "form" | "direction" | "date" | null
   >(null);
@@ -248,8 +241,9 @@ export function RequestFiltersPopup({
       [key]: value,
     };
 
+    if (key === "form" && value !== types.calculation)
+      nextFilters.direction = "";
     setFilters(nextFilters);
-    onChange(nextFilters);
   };
 
   useEffect(() => {
@@ -268,8 +262,16 @@ export function RequestFiltersPopup({
 
   return (
     <div className="request-filters-overlay" onClick={onClose}>
-      <div className="request-filters-popup" onClick={(event) => event.stopPropagation()}>
-        <button type="button" className="request-filters-close" onClick={onClose} aria-label="Закрыть фильтры">
+      <div
+        className="request-filters-popup"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          type="button"
+          className="request-filters-close"
+          onClick={onClose}
+          aria-label="Закрыть фильтры"
+        >
           <img src={Close} alt="х" />
         </button>
 
@@ -282,37 +284,42 @@ export function RequestFiltersPopup({
             <label>форма</label>
 
             <CustomSelect
-              value={filters.form}
-              options={availableForms}
+              value={filters.form || "Все формы"}
+              options={["Все формы", ...forms]}
               isOpen={openDropdown === "form"}
               onToggle={() =>
                 setOpenDropdown(openDropdown === "form" ? null : "form")
               }
               onSelect={(value) => {
-                updateFilter("form", value);
+                updateFilter("form", value === "Все формы" ? "" : value);
                 setOpenDropdown(null);
               }}
             />
           </div>
 
-          <div className="request-filter-field">
-            <label>направление</label>
+          {filters.form === types.calculation && (
+            <div className="request-filter-field">
+              <label>направление</label>
 
-            <CustomSelect
-              value={filters.direction}
-              options={directions}
-              isOpen={openDropdown === "direction"}
-              onToggle={() =>
-                setOpenDropdown(
-                  openDropdown === "direction" ? null : "direction",
-                )
-              }
-              onSelect={(value) => {
-                updateFilter("direction", value);
-                setOpenDropdown(null);
-              }}
-            />
-          </div>
+              <CustomSelect
+                value={filters.direction || "Все направления"}
+                options={["Все направления", ...directions]}
+                isOpen={openDropdown === "direction"}
+                onToggle={() =>
+                  setOpenDropdown(
+                    openDropdown === "direction" ? null : "direction",
+                  )
+                }
+                onSelect={(value) => {
+                  updateFilter(
+                    "direction",
+                    value === "Все направления" ? "" : value,
+                  );
+                  setOpenDropdown(null);
+                }}
+              />
+            </div>
+          )}
 
           <div className="request-filter-field">
             <label>дата заявки</label>
@@ -327,7 +334,9 @@ export function RequestFiltersPopup({
               }
             >
               <span>
-                {filters.date.split("-").reverse().join(".")}
+                {filters.date
+                  ? filters.date.split("-").reverse().join(".")
+                  : "Любая дата"}
               </span>
 
               <CalendarIco className="filter-date-icon" />
@@ -346,7 +355,24 @@ export function RequestFiltersPopup({
         </div>
 
         <div className="request-filters-actions">
-          <button type="button" className="request-filters-apply" onClick={onClose}>
+          <button
+            type="button"
+            className="request-filters-reset"
+            onClick={() => {
+              onChange({ form: "", direction: "", date: "" });
+              onClose();
+            }}
+          >
+            Сбросить
+          </button>
+          <button
+            type="button"
+            className="request-filters-apply"
+            onClick={() => {
+              onChange(filters);
+              onClose();
+            }}
+          >
             применить
           </button>
         </div>

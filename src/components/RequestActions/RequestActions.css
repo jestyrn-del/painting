@@ -1,0 +1,35 @@
+.request-status, .request-status-details-select {
+ display:flex; align-items:center; justify-content:space-between; gap:.46875vw;
+ border:0; border-radius:.46875vw; padding:.3125vw .78125vw;
+ color:var(--ink); font:400 .78125vw/.9375vw Onest,sans-serif;
+ white-space:nowrap; cursor:pointer;
+}
+.request-status-details-select {font-size:1.09375vw; line-height:1.328125vw; min-width:10vw; padding: .8vw 1vw}
+.request-status:disabled,.request-status-details-select:disabled {cursor:default}
+.request-status img,.request-status-details-select img { width:.546875vw }
+.request-status-menu {
+ position:fixed; z-index:10001; display:flex; flex-direction:column;
+ gap:1.25vw; padding:1.5625vw 1.25vw; width:14.0625vw;
+ border-radius:.78125vw; box-shadow:0 .15625vw .78125vw rgba(0,0,0,.1);
+ background:var(--white);transition:none;
+}
+.request-status-menu button {
+ border:none; background:none; padding:0; text-align:left; cursor:pointer;
+ font:500 1.09375vw/1.328125vw "Mazzard M",Onest,sans-serif; color:var(--ink);
+}
+.request-status-menu button:is(:hover,[aria-checked=true]) {color:var(--orange)}
+.archive-dialog {position:fixed;inset:0;margin:auto; padding:0;border:0;border-radius:.78125vw; color:var(--ink);background:var(--white)}
+.archive-dialog::backdrop {background:rgb(14 33 59 / 24%)}
+.archive-panel,.archive-body {display:flex;flex-direction:column;align-items:center}
+.archive-panel {width:30.15625vw;padding:2.34375vw 3.125vw;gap:1.796875vw}
+.archive-body {gap:.9375vw;text-align:center}
+.archive-body h3 {margin:0;color:var(--orange-lock);font:600 1.875vw/114% Onest,sans-serif}
+.archive-body p {margin:0;font:400 1.09375vw/1.40625vw Onest,sans-serif}
+.archive-body div {display:flex;gap:1.5625vw}
+.archive-panel button {cursor:pointer;background:var(--paper);border:0;padding:0}
+.archive-body button {width:9.375vw;height:2.734375vw;border-radius:.390625vw;color:var(--navy);font:500 .9375vw/1.171875vw Onest,sans-serif}
+.archive-body button:first-child {color:var(--orange-lock)}
+.archive-panel button:hover {background:var(--paper-secondary)}
+.archive-close {align-self:flex-end;width:1.875vw;height:1.875vw;border-radius:50%;position:relative}
+.archive-close::before,.archive-close::after {content:"";position:absolute;inset:0;margin:auto;height:.1vw;width:1.05vw;transform:rotate(45deg);background:var(--ink)}
+.archive-close::after {transform:rotate(-45deg)}

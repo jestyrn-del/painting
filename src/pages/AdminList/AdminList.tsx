@@ -1,3 +1,4 @@
+import {RequestCount} from "../../components/AdminHeader/AdminHeader";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import "./AdminList.css";
@@ -99,7 +100,7 @@ export default function AdminList() {
           <Link to="/admin/users" className="active">
             Администраторы
           </Link>
-          <Link to="/admin/requests">Заявки</Link>
+          <Link className="header-requests" to="/admin/requests">Заявки<RequestCount/></Link>
         </nav>
 
         <div className="admin-users-profile">
