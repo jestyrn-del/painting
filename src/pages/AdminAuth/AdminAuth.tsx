@@ -4,12 +4,13 @@ import { Link, useNavigate } from "react-router-dom";
 
 import "./AdminAuth.css";
 
-import Background from "../../../public/Assets/Hero-Backgrond.svg";
 import Arrow from "../../../public/Assets/Common-Right-Arrow.svg";
 import Logo from "../../../public/Assets/Common-Logo-Veteran.svg";
 
 import NoShowPass from "../../../public/Assets/Common-ShowPass-NO.svg";
 import YeaShowPass from "../../../public/Assets/Common-ShowPass-YEA.svg";
+
+const Background = `${import.meta.env.BASE_URL}Assets/Hero-Backgrond.svg`;
 
 export default function AdminAuth() {
   const [email, setEmail] = useState("");

@@ -22,14 +22,11 @@ import MaxMessanger from '../../public/Assets/Common-max.svg';
 import VkontacteMessanger from '../../public/Assets/Common-vkontacte.svg';
 import TelegramMessanger from '../../public/Assets/Common-telegram.svg';
 
-// Hero imports
-import HeroBgr from '../../public/Assets/Hero-Backgrond.svg';
-
-// Contacts imports
-import CommercialDirector from '../../public/Assets/Common-comercial-director.svg';
-
 // Stats rectangle
 import StatsRectangle from '../../public/Assets/Stats-rectangle.svg'
+
+const HeroBgr = `${import.meta.env.BASE_URL}Assets/Hero-Backgrond.svg`;
+const CommercialDirector = `${import.meta.env.BASE_URL}Assets/Common-comercial-director.svg`;
 
 const assetUrl = (path: string) => `${import.meta.env.BASE_URL}${path}`;
 
@@ -269,7 +266,7 @@ function Hero() {
 
       </div>
       <div className="hero-visual">
-        <img src={HeroBgr} alt="" />
+        <img fetchPriority="high" src={HeroBgr} alt="" />
       </div>
     </section>
   );
@@ -517,7 +514,7 @@ function CustomerSolutions() {
 
         <div className="solutions">
           <div className="solutions-image" key={`solution-image-${activeTab}`}>
-            <img src={selectedTab.image} alt={selectedTab.tab} />
+            <img loading="lazy" decoding="async" src={selectedTab.image} alt={selectedTab.tab} />
           </div>
 
           <div className="solutions-content" key={`solution-content-${activeTab}`}>
@@ -695,14 +692,14 @@ function Projects() {
             <article
               className="project-card"
               key={project.title}
-              style={{ backgroundImage: `url(${project.preview})` }}
             >
+              <img className="project-preview" loading="lazy" decoding="async" src={project.preview} alt="" />
               <div className="project-card-copy">
                 <h3>{project.title}</h3>
 
                 <div>
-                  {project.stats.map((stat) => (
-                    <span>
+                  {project.stats.map((stat, index) => (
+                    <span key={index}>
                       {stat}<br/>
                     </span>
                   ))}
@@ -871,7 +868,7 @@ function Production() {
           >
             {productionPhotos.map((photo) => (
               <div className="production-gallery-item" key={photo.src}>
-                <img src={photo.src} alt={photo.alt} />
+                <img loading="lazy" decoding="async" src={photo.src} alt={photo.alt} />
               </div>
             ))}
           </div>
@@ -903,7 +900,7 @@ function Production() {
                 className="production-client-logo"
                 key={client.name}
               >
-                <img src={client.src} alt={client.name} />
+                <img loading="lazy" decoding="async" src={client.src} alt={client.name} />
               </div>
             ))}
           </div>
@@ -927,7 +924,7 @@ function FAQ() {
 
         <div className="faq-layout">
           <div className="faq-visual">
-            <img src={assetUrl("Assets/FAQ-Image.svg")} alt="Окрашенные металлические детали" />
+            <img loading="lazy" decoding="async" src={assetUrl("Assets/FAQ-Image.svg")} alt="Окрашенные металлические детали" />
           </div>
           
           <div className="faq-panel">
@@ -1064,7 +1061,7 @@ function Blog() {
             {articles.map((article, index) => (
               <article className="blog-card" key={index}>
                 <div className="blog-card-image">
-                  <img src={article.image} alt={article.category} />
+                  <img loading="lazy" decoding="async" src={article.image} alt={article.category} />
                 </div>
 
                 <div className="blog-card-copy">
@@ -1128,7 +1125,7 @@ function ContactForm() {
 
           <aside className="contact-manager">
             <div className="contact-manager-photo">
-              <img src={CommercialDirector} alt="Коммерческий директор" />
+              <img loading="lazy" decoding="async" src={CommercialDirector} alt="Коммерческий директор" />
             </div>
             <div className="contact-manager-details">
               <div className="contact-manager-meta">

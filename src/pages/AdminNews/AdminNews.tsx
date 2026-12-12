@@ -7,9 +7,10 @@ import ArrowDark from '../../../public/Assets/Common-Right-Arrow-Dark.svg';
 import Arrow from '../../../public/Assets/Common-Right-Arrow.svg';
 import AddDark from '../../../public/Assets/Common-Add-Dark.svg';
 
-import ExampleCardImage from '../../../public/Assets/Solution-image-2.svg';
 
 import { AdminHeader } from '../../components/AdminHeader/AdminHeader';
+
+const ExampleCardImage = `${import.meta.env.BASE_URL}Assets/Solution-image-2.svg`;
 
 type NewsItem = {
   id: number;

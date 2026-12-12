@@ -6,11 +6,12 @@ import { useState } from "react";
 
 import "./AdminHome.css";
 
-import Background from "../../../public/Assets/Hero-Backgrond.svg";
 import Arrow from "../../../public/Assets/Common-Right-Arrow.svg";
 import Logo from "../../../public/Assets/Common-Logo-Veteran.svg";
 
 import Profile from "../../assets/Common-profile.svg?react";
+
+const Background = `${import.meta.env.BASE_URL}Assets/Hero-Backgrond.svg`;
 
 function ArrowIcon() {
   return (
