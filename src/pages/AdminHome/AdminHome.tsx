@@ -46,7 +46,7 @@ export default function AdminHome() {
               aria-haspopup="true"
             >
               <Profile className="admin-profile-icon" aria-label="profile" />
-              <span>{email}</span>
+              <span title={email}>{email}</span>
             </button>
 
             {isProfileMenuOpen && (
