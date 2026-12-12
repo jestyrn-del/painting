@@ -1,42 +1,39 @@
-
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { AdminHeader } from "../../components/AdminHeader/AdminHeader";
+
 import "./AdminRequestDetails.css";
+
+import Arrow from '../../../public/Assets/Header-arrow-down-Dark.svg';
+
+import LinkIco from '../../../public/Assets/Common-LinkIco.svg';
+import ListIco from '../../../public/Assets/Common-ListIco.svg';
+import AlignCenterIco from '../../../public/Assets/Common-AlignCenter.svg';
+import AlignLeftIco from '../../../public/Assets/Common-AlignLeft.svg';
+import AlignRightIco from '../../../public/Assets/Common-AlignRight.svg';
+
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Underline from "@tiptap/extension-underline";
+import Link from "@tiptap/extension-link";
+import TextAlign from "@tiptap/extension-text-align";
 
 type RequestStatus = "В работе" | "Не начат" | "Завершено" | "Отменено";
 
-export default function AdminRequestDetails() {
-  const { id } = useParams();
+const statuses: RequestStatus[] = [
+  "В работе",
+  "Не начат",
+  "Завершено",
+  "Отменено",
+];
+
+export const AdminRequestDetails = () => {
   const navigate = useNavigate();
+  const { id } = useParams();
 
-  const [tag, setTag] = useState("Оборудование");
   const [status, setStatus] = useState<RequestStatus>("В работе");
-  const [workType, setWorkType] = useState("Оборудование");
-  const [name, setName] = useState("Иванов Иван");
-  const [phone, setPhone] = useState("89826922325");
-  const [email, setEmail] = useState("ivanov@mail.ru");
-  const [additionalInfo, setAdditionalInfo] = useState("Нужно 16м2");
-  const [productType, setProductType] = useState(
-    "Камеры порошковой окраски",
-  );
-  const [reply, setReply] = useState("");
-
-  const handleSave = () => {
-    console.log("Заявка сохранена:", {
-      id,
-      tag,
-      status,
-      workType,
-      name,
-      phone,
-      email,
-      additionalInfo,
-      productType,
-      reply,
-    });
-
-    alert("Изменения сохранены");
-  };
+  const [isStatusOpen, setIsStatusOpen] = useState(false);
+  const [message, setMessage] = useState("");
 
   const handleDelete = () => {
     const confirmed = window.confirm(
@@ -45,278 +42,242 @@ export default function AdminRequestDetails() {
 
     if (!confirmed) return;
 
-    alert("Заявка удалена");
+    // Здесь позднее подключим DELETE-запрос к API.
     navigate("/admin/requests");
   };
 
+  const handleSend = () => {
+    if (!message.trim()) return;
+
+    // Здесь позднее подключим отправку ответа через API.
+    console.log("Ответ на заявку:", id, message);
+  };
+
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      Underline,
+      Link.configure({
+        openOnClick: false,
+        HTMLAttributes: {
+          target: "_blank",
+          rel: "noopener noreferrer",
+        },
+      }),
+      TextAlign.configure({
+        types: ["paragraph", "heading"],
+      }),
+    ],
+    content: message,
+    onUpdate: ({ editor }) => {
+      setMessage(editor.getHTML());
+    },
+    editorProps: {
+      attributes: {
+        class: "request-editor-input",
+        "aria-label": "Текст ответа на заявку",
+      },
+    },
+  });
+
   return (
     <main className="admin-request-details">
-      <header className="admin-request-details-header">
-        <nav className="admin-request-details-nav">
-          <a href="/admin/forms">Формы</a>
-          <a href="/admin/news">Новостной поток</a>
-          <a href="/admin/users">Администраторы</a>
-          <a href="/admin/requests" className="active">
-            Заявки
-          </a>
-        </nav>
+      <AdminHeader />
 
-        <div className="admin-request-details-header-right">
-          <span className="admin-request-details-count">13</span>
-          <button className="admin-request-details-publish">
-            Опубликовать все изменения
-          </button>
-          <span>Геннадий К.</span>
-        </div>
-      </header>
+      <section className="request-details-content">
+        {/* Верхняя панель */}
+        <div className="request-details-top">
+          <h1>ЗАЯВКА РАСЧЁТ СТОИМОСТИ</h1>
 
-      <section className="admin-request-details-content">
-        <div className="admin-request-details-heading">
-          <div>
-            <div className="admin-request-details-breadcrumb">
-              <Link to="/admin/requests">Заявки</Link>
-              <span>/</span>
-              <span>Заявка #{id}</span>
-            </div>
-
-            <h1>Заявка расчет стоимости</h1>
-          </div>
-
-          <div className="admin-request-details-actions">
-            <button onClick={handleSave} className="request-save">
-              Сохранить
+          <div className="request-navigation">
+            <button className="request-navigation-active" type="button" onClick={() => navigate("/admin/requests")}>
+              сохранить
             </button>
-            <button
-              onClick={() => navigate("/admin/requests")}
-              className="request-close"
-            >
-              Закрыть
+
+            <button className="request-navigation-next" type="button" onClick={() => navigate("/admin/requests")}>
+              закрыть
             </button>
           </div>
         </div>
 
-        <div className="admin-request-details-card">
-          <div className="admin-request-details-top">
-            <div className="request-author">
-              <span className="request-time">12:30</span>
-              <strong>Иванов Иван Иванович</strong>
+        {/* Основная область */}
+        <div className="request-details-columns">
+          {/* Левая колонка */}
+          <section className="request-customer-info">
+            <div className="request-customer-fields">
+              <p className="request-customer-date">
+                12:30 Иванов Иван Иванович
+              </p>
+
+              <div className="request-info-row">
+                <span>Вид работ:</span>
+                <p>Оборудование</p>
+              </div>
+
+              <div className="request-info-row">
+                <span>Имя заказчика:</span>
+                <p>Иванов Иван</p>
+              </div>
+
+              <div className="request-info-row">
+                <span>Телефон:</span>
+                <p>89826922325</p>
+              </div>
+
+              <div className="request-info-row">
+                <span>Почта для рассылки:</span>
+                <p>ivanov@mail.ru</p>
+              </div>
+
+              <div className="request-info-row">
+                <span>Дополнительная инфо:</span>
+                <p>Нужно 16м2</p>
+              </div>
+
+              <div className="request-info-row">
+                <span>Тип для оборудования:</span>
+                <p>Камеры порошковой окраски</p>
+              </div>
             </div>
 
-            <label className="request-tag">
-              Задать тег
-              <select value={tag} onChange={(e) => setTag(e.target.value)}>
-                <option>Оборудование</option>
-                <option>Окраска</option>
-                <option>Другое</option>
-              </select>
-            </label>
-          </div>
-
-          <div className="request-details-grid">
-            <label>
-              Вид работ:
-              <select
-                value={workType}
-                onChange={(e) => setWorkType(e.target.value)}
-              >
-                <option>Оборудование</option>
-                <option>Окраска</option>
-                <option>Другое</option>
-              </select>
-            </label>
-
-            <label>
-              Статус:
-              <select
-                value={status}
-                onChange={(e) =>
-                  setStatus(e.target.value as RequestStatus)
-                }
-              >
-                <option>В работе</option>
-                <option>Не начат</option>
-                <option>Завершено</option>
-                <option>Отменено</option>
-              </select>
-            </label>
-
-            <label>
-              Имя заказчика:
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </label>
-
-            <label>
-              Телефон:
-              <input
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
-            </label>
-
-            <label>
-              Почта для рассылки:
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </label>
-
-            <label>
-              Тип для оборудования:
-              <input
-                value={productType}
-                onChange={(e) => setProductType(e.target.value)}
-              />
-            </label>
-
-            <label className="request-additional-info">
-              Дополнительная инфо:
-              <textarea
-                value={additionalInfo}
-                onChange={(e) => setAdditionalInfo(e.target.value)}
-                rows={4}
-              />
-            </label>
-          </div>
-
-          <div className="request-reply">
-            <div className="request-reply-title">Ответить</div>
-
-            <div className="request-editor-toolbar">
-              <button
-                type="button"
-                onClick={() => setReply((prev) => prev + " **текст** ")}
-                title="Жирный"
-              >
-                B
-              </button>
-              <button
-                type="button"
-                onClick={() => setReply((prev) => prev + " ##заголовок## ")}
-                title="Размер текста"
-              >
-                AA
-              </button>
-              <button
-                type="button"
-                onClick={() => setReply((prev) => prev + " Aa ")}
-                title="Стиль текста"
-              >
-                Aa
-              </button>
-              <button
-                type="button"
-                onClick={() => setReply((prev) => prev + " *курсив* ")}
-                title="Курсив"
-              >
-                I
-              </button>
-              <button
-                type="button"
-                onClick={() => setReply((prev) => prev + " _подчеркнутый_ ")}
-                title="Подчеркнутый"
-              >
-                U
-              </button>
-              <button
-                type="button"
-                onClick={() => setReply((prev) => prev + " ~~зачеркнутый~~ ")}
-                title="Зачеркнутый"
-              >
-                S
-              </button>
-            </div>
-
-            <textarea
-              className="request-reply-editor"
-              value={reply}
-              onChange={(e) => setReply(e.target.value)}
-              placeholder="Напишите сообщение в ответ на заявку..."
-              rows={7}
-            />
-
-            <p className="request-reply-hint">
-              Напишите сообщение в ответ на заявку. При сохранении сообщение
-              будет отправлено заявителю на почту
-            </p>
-
-            <button
-              className="request-reply-submit"
-              onClick={handleSave}
-              disabled={!reply.trim()}
-            >
-              Ответить
+            <button className="request-delete-button" type="button" onClick={handleDelete}>
+              Удалить заявку
             </button>
-          </div>
+          </section>
 
-          <div className="request-delete">
-            <button onClick={handleDelete}>Удалить заявку</button>
-          </div>
+          {/* Правая колонка */}
+          <section className="request-response">
+            {/* Статус */}
+            <div className="request-status-details-block">
+              <label>Задать тег</label>
+
+              <div className="request-status-details-wrapper">
+                <button type="button" className={`request-status-details-select status-${statusClass(status)}`} onClick={() => setIsStatusOpen((prev) => !prev)}>
+                  <span>{status}</span>
+                  <img className={`request-status-details-arrow ${isStatusOpen ? "open" : ""}`} src={Arrow} alt="arrow" />
+                </button>
+
+                {isStatusOpen && (
+                  <div className="request-status-details-options">
+                    {statuses.map((item) => (
+                      <button
+                        type="button"
+                        key={item}
+                        className={`request-status-details-option status-${statusClass(item)}`}
+                        onClick={() => {
+                          setStatus(item);
+                          setIsStatusOpen(false);
+                        }}
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Редактор ответа */}
+            <div className="request-reply-block">
+              <label>Ответить</label>
+
+              <div className="request-editor">
+                <div className="request-editor-toolbar">
+                  <button type="button" className={editor?.isActive("bold") ? "active" : ""} title="Жирный" onClick={() => editor?.chain().focus().toggleBold().run()}>
+                    B
+                  </button>
+
+                  <button type="button" title="Увеличить размер" onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}>
+                    AA
+                  </button>
+
+                  <button type="button" title="Обычный текст" onClick={() => editor?.chain().focus().setParagraph().run()}>
+                    Aa
+                  </button>
+
+                  <button type="button" className={editor?.isActive("italic") ? "active" : ""} title="Курсив" onClick={() => editor?.chain().focus().toggleItalic().run()}>
+                    I
+                  </button>
+
+                  <button type="button" className={editor?.isActive("underline") ? "active" : ""} title="Подчеркнутый" onClick={() => editor?.chain().focus().toggleUnderline().run()} >
+                    U
+                  </button>
+
+                  <button type="button" className={editor?.isActive("strike") ? "active" : ""} title="Зачеркнутый" onClick={() => editor?.chain().focus().toggleStrike().run()} >
+                    S
+                  </button>
+
+                  <button
+                    type="button"
+                    title="Добавить ссылку"
+                    onClick={() => {
+                      if (!editor) return;
+
+                      const previousUrl = editor.getAttributes("link").href;
+                      const url = window.prompt("Введите адрес ссылки:", previousUrl || "https://");
+
+                      if (url === null) return;
+
+                      if (url.trim() === "") {
+                        editor.chain().focus().extendMarkRange("link").unsetLink().run();
+                        return;
+                      }
+
+                      editor
+                        .chain()
+                        .focus()
+                        .extendMarkRange("link")
+                        .setLink({ href: url.trim() })
+                        .run();
+                    }}
+                  >
+                    <img src={LinkIco} alt="" />
+                  </button>
+
+                  <button type="button" className={editor?.isActive({ textAlign: "left" }) ? "active" : ""} title="По левому краю" onClick={() => editor?.chain().focus().setTextAlign("left").run()}>
+                    <img src={AlignLeftIco} alt="" />
+                  </button>
+
+                  <button type="button" className={editor?.isActive({ textAlign: "center" }) ? "active" : ""} title="По центру" onClick={() => editor?.chain().focus().setTextAlign("center").run()}>
+                    <img src={AlignCenterIco} alt="" />
+                  </button>
+
+                  <button type="button" className={editor?.isActive({ textAlign: "right" }) ? "active" : ""} title="По правому краю" onClick={() => editor?.chain().focus().setTextAlign("right").run()}>
+                    <img src={AlignRightIco} alt="" />
+                  </button>
+
+                  <button type="button" className={editor?.isActive("bulletList") ? "active" : ""} title="Маркированный список" onClick={() => editor?.chain().focus().toggleBulletList().run()}>
+                    <img src={ListIco} alt="" />
+                  </button>
+                </div>
+
+                <div className="request-editor-area">
+                  <EditorContent editor={editor} />
+                </div>
+              </div>
+
+              <button type="button" className="request-send-button" onClick={handleSend} disabled={!editor || editor.isEmpty}>
+                Отправить
+              </button>
+            </div>
+          </section>
         </div>
       </section>
-
-      <footer className="admin-request-details-footer">
-        <div className="request-footer-column">
-          <strong>Услуги</strong>
-          <a href="/development">Порошковая окраска</a>
-          <a href="/development">Крупногабарит</a>
-          <a href="/development">Изделия заказчика</a>
-          <a href="/development">Декор</a>
-          <a href="/development">Пескоструй</a>
-          <a href="/development">Металлообработка</a>
-        </div>
-
-        <div className="request-footer-column">
-          <strong>Оборудование</strong>
-          <a href="/development">Камеры</a>
-          <a href="/development">Печи</a>
-          <a href="/development">Линии под ключ</a>
-        </div>
-
-        <div className="request-footer-column">
-          <strong>Продукция</strong>
-          <a href="/development">Мебель</a>
-          <a href="/development">Бытовки</a>
-        </div>
-
-        <div className="request-footer-column">
-          <strong>Компания</strong>
-          <a href="/about">О компании</a>
-          <a href="/development">Производство</a>
-          <a href="/development">Проекты</a>
-          <a href="/development">Документы</a>
-          <a href="/development">Условия</a>
-          <a href="/development">Реквизиты</a>
-          <a href="/development">Вакансии</a>
-        </div>
-
-        <div className="request-footer-column">
-          <strong>Контакты</strong>
-          <span>Адрес производства</span>
-          <span>i@mail.ru</span>
-          <span>Адрес офиса</span>
-          <span>8 800 000 00 00</span>
-          <span>Режим работы</span>
-        </div>
-
-        <div className="request-footer-column">
-          <strong>Документы</strong>
-          <span>ИНН/ОГРН</span>
-          <span>КПП</span>
-          <span>Юр адрес</span>
-          <a href="/development">Политика конфиденциальности</a>
-          <a href="/development">Согласие на получение рассылки</a>
-          <a href="/development">Согласие на обработку ПД</a>
-        </div>
-
-        <div className="request-footer-bottom">
-          ООО — все права защищены
-        </div>
-      </footer>
     </main>
   );
+};
+
+function statusClass(status: RequestStatus) {
+  switch (status) {
+    case "В работе":
+      return "in-progress";
+    case "Не начат":
+      return "not-started";
+    case "Завершено":
+      return "completed";
+    case "Отменено":
+      return "cancelled";
+  }
 }
+
+export default AdminRequestDetails;

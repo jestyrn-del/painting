@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useState, useEffect, useRef, } from "react";
+import { useCallback, useMemo, useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { createPortal } from "react-dom";
 import { AdminHeader } from "../../components/AdminHeader/AdminHeader";
 import "./AdminRequests.css";
 
@@ -26,6 +27,12 @@ type RequestItem = {
   message: string;
   status: RequestStatus;
 };
+
+type RequestContextMenu = {
+  requestId: number;
+  x: number;
+  y: number;
+} | null;
 
 const statuses: RequestStatus[] = [
   "В работе",
@@ -81,6 +88,11 @@ export default function AdminRequests() {
     direction: "",
     date: "",
   });
+
+  const [contextMenu, setContextMenu] =
+    useState<RequestContextMenu>(null);
+
+  const contextMenuRef = useRef<HTMLDivElement>(null);
 
   // Закрытие окна фильтров
   const closeFilters = useCallback(() => {
@@ -155,137 +167,262 @@ export default function AdminRequests() {
     });
   }, [requests, requestFilters, searchQuery]);
 
+  // Открытие контекстного меню
+  const handleContextMenu = (
+    event: React.MouseEvent<HTMLTableRowElement>,
+    requestId: number,
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const menuWidth = 205;
+    const menuHeight = 92;
+
+    const x = Math.min(
+      event.clientX,
+      window.innerWidth - menuWidth - 8,
+    );
+
+    const y = Math.min(
+      event.clientY,
+      window.innerHeight - menuHeight - 8,
+    );
+
+    setContextMenu({
+      requestId,
+      x: Math.max(8, x),
+      y: Math.max(8, y),
+    });
+  };
+
+  // Открытие заявки в новой вкладке
+  const openRequestInNewTab = (id: number) => {
+    const url = `${import.meta.env.BASE_URL}admin/requests/${id}`;
+
+    window.open(url, "_blank", "noopener,noreferrer");
+
+    setContextMenu(null);
+  };
+
+  // Удаление заявки
+  const deleteRequest = (id: number) => {
+    const confirmed = window.confirm(
+      "Вы действительно хотите удалить эту заявку?",
+    );
+
+    if (!confirmed) return;
+
+    setRequests((previous) =>
+      previous.filter((request) => request.id !== id),
+    );
+
+    setContextMenu(null);
+  };
+
+  useEffect(() => {
+    if (!contextMenu) return;
+
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        contextMenuRef.current &&
+        !contextMenuRef.current.contains(event.target as Node)
+      ) {
+        setContextMenu(null);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setContextMenu(null);
+      }
+    };
+
+    const handleScroll = () => {
+      setContextMenu(null);
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    window.addEventListener("scroll", handleScroll, true);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+      window.removeEventListener("scroll", handleScroll, true);
+    };
+  }, [contextMenu]);
+
   return (
-    <main className="admin-requests">
-      <AdminHeader />
+    <>
+      <main className="admin-requests">
+        <AdminHeader />
 
-      <section className="admin-requests-content">
-        <div className="admin-requests-toolbar">
-          <h1 className="admin-requests-title">ЗАЯВКИ</h1>
+        <section className="admin-requests-content">
+          <div className="admin-requests-toolbar">
+            <h1 className="admin-requests-title">ЗАЯВКИ</h1>
 
-          <div className="admin-requests-toolbar-actions">
-            <Link to="/admin/errors" className="admin-requests-errors">
-              <span>Журнал ошибок</span>
-              <span className="admin-requests-errors-count">6</span>
-            </Link>
+            <div className="admin-requests-toolbar-actions">
+              <Link to="/admin/errors" className="admin-requests-errors">
+                <span>Журнал ошибок</span>
+                <span className="admin-requests-errors-count">6</span>
+              </Link>
 
-            <button type="button" className="admin-requests-filter-button" onClick={() => setIsFiltersOpen(true)}>
-              Фильтры
-            </button>
+              <button type="button" className="admin-requests-filter-button" onClick={() => setIsFiltersOpen(true)}>
+                Фильтры
+              </button>
 
-            <button
-              type="button"
-              className={`admin-requests-search-button ${
-                searchOpen ? "is-active" : ""
-              }`}
-              onClick={() => {
-                setSearchOpen((previous) => !previous);
+              <button
+                type="button"
+                className={`admin-requests-search-button ${
+                  searchOpen ? "is-active" : ""
+                }`}
+                onClick={() => {
+                  setSearchOpen((previous) => !previous);
 
-                if (searchOpen) {
-                  setSearchQuery("");
-                }
-              }}
-              aria-label="Открыть поиск"
-              title="Поиск"
-            >
-              <img className="admin-requests-search-icon" src={SearchIcon} alt="s" />
-            </button>
+                  if (searchOpen) {
+                    setSearchQuery("");
+                  }
+                }}
+                aria-label="Открыть поиск"
+                title="Поиск"
+              >
+                <img className="admin-requests-search-icon" src={SearchIcon} alt="s" />
+              </button>
+            </div>
           </div>
-        </div>
 
-        {searchOpen && (
-          <div className="admin-requests-search-panel">
-            <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Поиск по заявкам" autoFocus/>
-          </div>
-        )}
-
-        <div className="admin-requests-table-wrap">
-          <table className="admin-requests-table">
-            <colgroup>
-              <col className="requests-col-date" />
-              <col className="requests-col-form" />
-              <col className="requests-col-name" />
-              <col className="requests-col-email" />
-              <col className="requests-col-phone" />
-              <col className="requests-col-direction" />
-              <col className="requests-col-product" />
-              <col className="requests-col-message" />
-            </colgroup>
-
-            <thead>
-              <tr>
-                <th>Дата / время</th>
-                <th>Форма</th>
-                <th>Имя</th>
-                <th>E-mail</th>
-                <th>Номер телефона</th>
-                <th>Направление</th>
-                <th>Тип продукции</th>
-                <th>Текст запроса</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {filteredRequests.map((request) => (
-                <tr
-                  key={request.id}
-                  className="admin-request-row"
-                  onClick={() => openRequest(request.id)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      openRequest(request.id);
-                    }
-                  }}
-                  tabIndex={0}
-                >
-                  <td>
-                    <div className="request-date-time">
-                      <span>{request.time}</span>
-                      <span>{request.date}</span>
-                    </div>
-                  </td>
-
-                  <td>
-                    <span className="request-form-name">
-                      {request.form}
-                    </span>
-
-                    <RequestStatusSelect
-                      status={request.status}
-                      statuses={statuses}
-                      onChange={(status) => updateStatus(request.id, status)}
-                    />
-                  </td>
-
-                  <td>{request.name}</td>
-                  <td>{request.email}</td>
-                  <td>{request.phone}</td>
-                  <td>{request.direction}</td>
-                  <td>{request.product}</td>
-                  <td>{request.message}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {filteredRequests.length === 0 && (
-            <div className="admin-requests-empty">
-              Заявки не найдены
+          {searchOpen && (
+            <div className="admin-requests-search-panel">
+              <input type="search" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Поиск по заявкам" autoFocus/>
             </div>
           )}
-        </div>
 
-        {isFiltersOpen && (
-          <RequestFiltersPopup
-            forms={availableForms}
-            directions={availableDirections}
-            initialFilters={requestFilters}
-            onChange={setRequestFilters}
-            onClose={closeFilters}
-          />
+          <div className="admin-requests-table-wrap">
+            <table className="admin-requests-table">
+              <colgroup>
+                <col className="requests-col-date" />
+                <col className="requests-col-form" />
+                <col className="requests-col-name" />
+                <col className="requests-col-email" />
+                <col className="requests-col-phone" />
+                <col className="requests-col-direction" />
+                <col className="requests-col-product" />
+                <col className="requests-col-message" />
+              </colgroup>
+
+              <thead>
+                <tr>
+                  <th>Дата / время</th>
+                  <th>Форма</th>
+                  <th>Имя</th>
+                  <th>E-mail</th>
+                  <th>Номер телефона</th>
+                  <th>Направление</th>
+                  <th>Тип продукции</th>
+                  <th>Текст запроса</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {filteredRequests.map((request) => (
+                  <tr
+                    key={request.id}
+                    className="admin-request-row"
+                    onClick={() => openRequest(request.id)}
+                    onContextMenu={(event) =>
+                      handleContextMenu(event, request.id)
+                    }
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        openRequest(request.id);
+                      }
+                    }}
+                    tabIndex={0}
+                  >
+                    <td>
+                      <div className="request-date-time">
+                        <span>{request.time}</span>
+                        <span>{request.date}</span>
+                      </div>
+                    </td>
+
+                    <td>
+                      <span className="request-form-name">
+                        {request.form}
+                      </span>
+
+                      <RequestStatusSelect
+                        status={request.status}
+                        statuses={statuses}
+                        onChange={(status) => updateStatus(request.id, status)}
+                      />
+                    </td>
+
+                    <td>{request.name}</td>
+                    <td>{request.email}</td>
+                    <td>{request.phone}</td>
+                    <td>{request.direction}</td>
+                    <td>{request.product}</td>
+                    <td>{request.message}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {filteredRequests.length === 0 && (
+              <div className="admin-requests-empty">
+                Заявки не найдены
+              </div>
+            )}
+          </div>
+
+          {isFiltersOpen && (
+            <RequestFiltersPopup
+              forms={availableForms}
+              directions={availableDirections}
+              initialFilters={requestFilters}
+              onChange={setRequestFilters}
+              onClose={closeFilters}
+            />
+          )}
+
+        </section>
+      </main>
+        {contextMenu &&
+          createPortal(
+            <div
+              ref={contextMenuRef}
+              className="request-context-menu"
+              style={{
+                left: contextMenu.x,
+                top: contextMenu.y,
+              }}
+              role="menu"
+              onContextMenu={(event) => event.preventDefault()}
+            >
+              <button
+                type="button"
+                role="menuitem"
+                className="request-context-menu-item"
+                onClick={() =>
+                  openRequestInNewTab(contextMenu.requestId)
+                }
+              >
+                Открыть в новой вкладке
+              </button>
+
+              <button
+                type="button"
+                role="menuitem"
+                className="request-context-menu-item request-context-menu-delete"
+                onClick={() => deleteRequest(contextMenu.requestId)}
+              >
+                Удалить
+              </button>
+            </div>,
+            document.body,
         )}
-      </section>
-    </main>
+    </>
   );
 }
 
