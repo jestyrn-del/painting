@@ -1,4 +1,5 @@
-import { useEffect, useState, useRef } from "react";
+import { Publish } from "../DeskControls";
+import { useEffect, useState } from "react";
 import { admin, logout } from "../../api";
 import { useAccount } from "../../adminData";
 import { useNavigate } from "react-router-dom";
@@ -58,7 +59,7 @@ export function AdminHeader({
 }) {
   const { mail: email, role } = useAccount();
   const navigate = useNavigate();
-  const publish = useRef<HTMLDialogElement>(null);
+
   function signOut() {
     void logout();
     navigate("/admin-login", { replace: true });
@@ -104,37 +105,13 @@ export function AdminHeader({
           type="search"
           name="q"
           onChange={(e) => onSearch?.(e.target.value)}
-          placeholder="Введите запрос для поиска"
+          placeholder="введите запрос для поиска"
           aria-label="Поиск"
         />
       </form>
 
       <div className="admin-header-actions">
-        <button
-          type="button"
-          className="admin-header-call-button"
-          onClick={() => publish.current?.showModal()}
-        >
-          опубликовать все изменения
-        </button>
-        <dialog
-          className="desk-dialog"
-          ref={publish}
-          aria-label="Публикация изменений"
-        >
-          <form method="dialog">
-            <button className="desk-btn" aria-label="Закрыть">
-              ×
-            </button>
-            <h3>Публикация изменений</h3>
-            <p>
-              Публикация новостей пока недоступна. Черновики остаются в этой
-              вкладке. Изменения заявок и адреса уведомлений сохраняются
-              отдельно.
-            </p>
-            <button className="desk-btn">Понятно</button>
-          </form>
-        </dialog>
+        <Publish />
         <details
           className="desk-menu"
           onKeyDown={(e) => {

@@ -181,13 +181,17 @@ function Calendar({
             className="filter-calendar-arrow previous"
             onClick={() => changeMonth(-1)}
             aria-label="Предыдущий месяц"
-          />
+          >
+            <img src={DownArrow} alt="" />
+          </button>
           <button
             type="button"
             className="filter-calendar-arrow next"
             onClick={() => changeMonth(1)}
             aria-label="Следующий месяц"
-          />
+          >
+            <img src={DownArrow} alt="" />
+          </button>
         </div>
       </div>
 

@@ -1,4 +1,5 @@
-import { useData } from "../../adminData";
+import { useState } from "react";
+import { useData, useAccount } from "../../adminData";
 import { Link } from "react-router-dom";
 import { AdminHeader } from "../../components/AdminHeader/AdminHeader";
 
@@ -24,6 +25,19 @@ function AdminForms() {
   const { data, pending } = useData<{ email: string | null }>(
     "/admin/email/recipient",
   );
+  const { mail } = useAccount();
+  const [saved, setSaved] = useState(false);
+  function saveSettings() {
+    const settings = forms.map((form) => ({
+      form: form.id,
+      channels: JSON.parse(
+        sessionStorage.getItem("form-draft:" + mail + ":" + form.id) ??
+          '["e-mail"]',
+      ),
+    }));
+    sessionStorage.setItem("forms-snapshot:" + mail, JSON.stringify(settings));
+    setSaved(true);
+  }
   const services = [{ id: "email", title: "E-mail", active: !!data?.email }];
   return (
     <div className="admin-forms-page">
@@ -33,12 +47,14 @@ function AdminForms() {
         <div className="admin-forms-heading">
           <h1>ФОРМЫ</h1>
 
-          <Link to="/admin/requests" className="admin-forms-primary-button">
-            перейти к заявкам
-          </Link>
+          <button className="admin-forms-primary-button" onClick={saveSettings}>
+            сохранить изменения
+          </button>
         </div>
 
-        {/* Сервисы аккаунтов */}
+        {saved && (
+          <p role="status">Черновик настроек сохранён в этой вкладке.</p>
+        )}
         <section className="admin-forms-section admin-forms-account">
           <h2>СЕРВИСЫ АККАУНТОВ</h2>
 

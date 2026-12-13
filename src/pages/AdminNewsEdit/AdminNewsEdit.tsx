@@ -1,3 +1,7 @@
+import { EditorTools } from "../../components/EditorTools";
+import TextAlign from "@tiptap/extension-text-align";
+import picture from "../../assets/AdminImage.svg";
+import arrow from "../../assets/AdminArrow.svg";
 import { useEffect, useState } from "react";
 import { useAccount } from "../../adminData";
 import { useEditor, EditorContent } from "@tiptap/react";
@@ -14,9 +18,14 @@ export default function AdminNewsEdit() {
   const [draft] = useState(() =>
     JSON.parse(sessionStorage.getItem(draftKey) || "null"),
   );
+  const [format, setFormat] = useState(false);
   const editor = useEditor({
     shouldRerenderOnTransaction: true,
-    extensions: [StarterKit],
+    onFocus: () => setFormat(true),
+    extensions: [
+      StarterKit,
+      TextAlign.configure({ types: ["heading", "paragraph"] }),
+    ],
     content: draft?.body ?? {
       type: "doc",
       content: [
@@ -65,7 +74,7 @@ export default function AdminNewsEdit() {
         JSON.stringify({ title, body: editor.getJSON() }),
       );
       setNotice(
-        "Текст сохранён в этой вкладке. Обложка доступна только для просмотра.",
+        "Демо: текст сохранён в этой вкладке. Публикация и сохранение обложки не подключены.",
       );
     } catch {
       setNotice("Не удалось сохранить черновик в браузере");
@@ -75,43 +84,41 @@ export default function AdminNewsEdit() {
   return (
     <main className="admin-news-create">
       <header className="admin-news-create-header">
-        <Link to="/admin/news" className="admin-news-create-back">
-          ← Новостной поток
-        </Link>
-
-        <div className="admin-news-create-header-actions">
-          <Link to="/admin/news" className="admin-news-create-cancel">
-            Отмена
-          </Link>
-
-          <button
-            type="submit"
-            form="admin-news-create-form"
-            className="admin-news-create-publish"
-          >
-            Сохранить черновик
-          </button>
-        </div>
+        {format ? (
+          <>
+            <EditorTools editor={editor} />
+            <button
+              type="button"
+              className="desk-btn"
+              onClick={() => setFormat(false)}
+            >
+              ок
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="submit"
+              form="admin-news-create-form"
+              className="desk-btn accent"
+            >
+              опубликовать
+            </button>
+            <Link to="/admin/news" className="desk-btn">
+              закрыть
+            </Link>
+          </>
+        )}
       </header>
-
       <section className="admin-news-create-section">
-        <div className="admin-news-create-heading">
-          <span>Кабинет администратора / Новости</span>
-          <h1>{item ? "Редактирование новости" : "Новая новость"}</h1>
-          <p>
-            Черновик текста хранится в этой вкладке. Публикация на сайт не
-            подключена.
-          </p>
-        </div>
-
         <form
           id="admin-news-create-form"
           className="admin-news-create-form"
           onSubmit={handleSubmit}
         >
+          {" "}
           <label className="admin-news-image-upload">
             <input type="file" accept="image/*" onChange={handleImageChange} />
-
             {imagePreview ? (
               <div className="admin-news-image-preview">
                 <img src={imagePreview} alt="Обложка новости" />
@@ -122,47 +129,13 @@ export default function AdminNewsEdit() {
               </div>
             ) : (
               <div className="admin-news-image-empty">
-                <svg
-                  width="64"
-                  height="64"
-                  viewBox="0 0 64 64"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <rect
-                    x="8"
-                    y="8"
-                    width="48"
-                    height="48"
-                    rx="5"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                  />
-                  <circle
-                    cx="23"
-                    cy="23"
-                    r="5"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                  />
-                  <path
-                    d="M12 46L25 33L34 42L40 36L52 48"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-
+                <img src={picture} alt="" />
                 <span>
-                  Загрузить файл <b>→</b>
+                  загрузить файл <img src={arrow} alt="" />
                 </span>
-
-                <small>Нажмите, чтобы выбрать изображение</small>
               </div>
-            )}
+            )}{" "}
           </label>
-
           <input
             className="admin-news-title-input"
             type="text"
@@ -172,40 +145,8 @@ export default function AdminNewsEdit() {
             maxLength={200}
             required
           />
-
-          <div
-            className="news-format"
-            role="toolbar"
-            aria-label="Форматирование"
-          >
-            {(
-              ["bold", "italic", "underline", "strike", "bulletList"] as const
-            ).map((mark, i) => (
-              <button
-                key={mark}
-                type="button"
-                aria-pressed={editor?.isActive(mark)}
-                aria-label={
-                  [
-                    "Полужирный",
-                    "Курсив",
-                    "Подчёркнутый",
-                    "Зачёркнутый",
-                    "Список",
-                  ][i]
-                }
-                onClick={() => {
-                  const chain = editor?.chain().focus();
-                  if (mark === "bulletList") chain?.toggleBulletList().run();
-                  else chain?.toggleMark(mark).run();
-                }}
-              >
-                {["B", "I", "U", "S", "• ≡"][i]}
-              </button>
-            ))}
-          </div>
           <EditorContent editor={editor} className="news-body" />
-          <small role="status">{notice}</small>
+          {notice && <small role="status">{notice}</small>}
         </form>
       </section>
     </main>

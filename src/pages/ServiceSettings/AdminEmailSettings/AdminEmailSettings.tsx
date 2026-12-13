@@ -1,12 +1,11 @@
+import { Back } from "../../../components/DeskControls";
 import { admin } from "../../../api";
 import { useData } from "../../../adminData";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+
 import { AdminHeader } from "../../../components/AdminHeader/AdminHeader";
 
 import "./AdminEmailSettings.css";
-
-import Arrow from "../../../../public/Assets/Common-Right-Arrow-Dark.svg";
 
 type EmailStep = "input" | "confirmation" | "success";
 
@@ -79,11 +78,7 @@ function Settings({ initial }: { initial: string }) {
 
       <main className="admin-email-content">
         <div className="admin-email-top">
-          <Link to="/admin/forms" className="admin-email-back">
-            <img className="admin-email-back-arrow" src={Arrow} alt="arrow" />
-            <span>Назад</span>
-          </Link>
-
+          <Back to="/admin/forms" />
           <div className="admin-email-title-row">
             <h1>СЕРВИС EMAIL</h1>
 
@@ -93,7 +88,7 @@ function Settings({ initial }: { initial: string }) {
                 form="recipient"
                 type="submit"
               >
-                далее
+                сохранить изменения
               </button>
             )}
           </div>
@@ -120,7 +115,7 @@ function Settings({ initial }: { initial: string }) {
                     required
                     maxLength={254}
                     type="email"
-                    placeholder="example@mail.ru"
+                    placeholder="Почта для заявок"
                     value={email}
                     onChange={(event) => {
                       setEmail(event.target.value);

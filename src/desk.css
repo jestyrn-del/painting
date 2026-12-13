@@ -608,3 +608,294 @@
     font-size: 6.4vw;
   }
 }
+.desk-back,
+.desk .desk-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  color: var(--navy);
+  font-size: var(--admin-body);
+  justify-self: start;
+  align-self: start;
+}
+.desk-back img {
+  width: 1.66em;
+  transform: rotate(180deg);
+}
+.desk-dialog .desk-close {
+  display: flex;
+  justify-self: end;
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: 50%;
+}
+.desk-close img {
+  width: var(--desk-h3);
+}
+.desk-dialog {
+  padding: 4vh var(--desk-x);
+  max-width: 92vw;
+  min-inline-size: min(90vw, max(22rem, 30.16vw));
+  text-align: center;
+}
+.desk-dialog h3 {
+  margin: 0;
+  font: 600 var(--desk-h3)/1.14 Onest;
+}
+.desk-dialog small {
+  font-size: var(--admin-caption);
+  color: #516178;
+}
+.delete-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--desk-gap);
+}
+.delete-actions button {
+  background: var(--paper);
+}
+.me-grid article {
+  position: relative;
+}
+.me-grid article > div {
+  padding-inline-end: 3em;
+}
+.me-grid .chief-tag {
+  position: absolute;
+  right: 1.6vw;
+  bottom: 2vh;
+  font-size: var(--admin-body);
+  color: var(--orange);
+}
+.me-grid article:first-child {
+  padding-bottom: 6vh;
+}
+.me-grid article button img {
+  inline-size: 1.35em;
+  vertical-align: middle;
+}
+#root .admin-login-page {
+  background: #f6f6f6;
+}
+#root .admin-login-panel {
+  flex-basis: 48.9%;
+}
+#root .admin-login-page-bgr,
+#root .admin-page-background {
+  position: absolute;
+  object-fit: fill;
+  inset: 10% auto auto 16%;
+  width: 100%;
+  height: 90%;
+}
+#root .admin-page-background {
+  left: 0;
+  top: 11.2%;
+  height: 88.8%;
+  pointer-events: none;
+}
+#root .admin-login-content {
+  padding-block: 3vh 13vh;
+}
+#root .admin-login-form {
+  max-inline-size: 31.25vw;
+  gap: 1.4vh;
+}
+#root .admin-login-title {
+  line-height: 1.28;
+}
+#root .admin-login-submit {
+  height: auto;
+  padding: 0.85em;
+  font: 600 var(--admin-caption) Onest;
+}
+#root .admin-login-panel .login-mark {
+  position: absolute;
+  right: 3.5vw;
+  bottom: 6vh;
+  inline-size: 3.3vw;
+}
+#root .admin-home-header,
+#root .admin-login-header {
+  width: auto;
+  inset: 2.7vh var(--desk-x) auto;
+  transform: none;
+}
+#root .admin-hero {
+  padding-block: 19.5vh 4vh;
+}
+#root .admin-hero-copy h1,
+#root .admin-start-label {
+  font: 600 clamp(1.6rem, min(2.5vw, 4.27vh), 4rem)/1.22 Onest;
+}
+#root .admin-hero-copy p,
+#root .admin-hero-note p {
+  font: 600 var(--admin-caption)/1.25 Onest;
+}
+#root .admin-hero-note {
+  max-inline-size: 19ch;
+}
+#root .admin-hero-buttons {
+  margin-top: 2vh;
+}
+#root .admin-hero-note a,
+#root .admin-quick-links a {
+  font: 500 var(--admin-body)/1.35 Onest;
+}
+#root .admin-start-label {
+  margin-block: 19.5vh 2vh;
+}
+#root .admin-quick-links {
+  gap: 1.25vh;
+}
+#root .admin-quick-links a {
+  gap: 0.7em;
+}
+#root .admin-forms-primary-button {
+  border: 0;
+}
+#root .admin-news-grid {
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+#root .admin-news-card {
+  display: flex;
+  flex-flow: column;
+  align-self: stretch;
+  height: auto;
+  min-height: 0;
+  max-width: none;
+  overflow: hidden;
+}
+#root .admin-news-card-image {
+  flex: none;
+  aspect-ratio: 1.35;
+  min-height: 0;
+}
+.admin-news-card-placeholder img {
+  width: 25%;
+}
+#root .admin-news-card-description :is(h2, p) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 0;
+}
+#root .admin-news-card-description h2 {
+  -webkit-line-clamp: 2;
+}
+#root .admin-news-card-bottom {
+  margin-top: auto;
+}
+#root .admin-request-details {
+  background: white;
+}
+#root .request-details-top h1 {
+  font-size: var(--admin-heading);
+  line-height: 1.16;
+}
+#root .request-details-content {
+  gap: var(--admin-panel-gap);
+}
+#root .request-navigation-next {
+  background: var(--paper);
+}
+#root .request-info-row {
+  display: flex;
+  gap: var(--desk-gap);
+}
+#root .request-info-row > span {
+  flex: 0 1 auto;
+}
+#root .request-info-row p {
+  flex: 1;
+}
+#root .request-delete-button {
+  padding: 0;
+  align-self: flex-start;
+  text-align: left;
+  font: 500 var(--admin-body) Onest;
+}
+#root .request-response {
+  align-self: stretch;
+}
+#root .request-reply-block {
+  align-items: stretch;
+  flex: 1;
+  gap: 1.35vh;
+}
+#root .request-send-button {
+  align-self: stretch;
+  margin-top: auto;
+  padding: 0.85em 1em;
+  text-transform: lowercase;
+}
+#root .request-editor-area {
+  background: var(--paper);
+  min-height: 0;
+}
+#root .request-editor-area .request-editor-input {
+  height: 31vh;
+  font-size: var(--admin-caption);
+  padding: 1em;
+}
+#root .request-editor-toolbar {
+  padding: 0;
+  align-items: center;
+}
+#root .request-editor-toolbar button {
+  font: 500 var(--admin-body) Onest;
+}
+#root .request-editor-toolbar img {
+  inline-size: 1.5em;
+}
+#root .request-editor-toolbar button[title="Подчеркнутый"] {
+  text-decoration: underline;
+}
+#root .request-editor-toolbar button[title="Зачеркнутый"] {
+  text-decoration: line-through;
+}
+#root .request-editor-toolbar button.active {
+  color: var(--orange);
+}
+#root .request-status-details-select {
+  padding: 0.75em 1em;
+  gap: 6em;
+}
+@media (max-width: 48rem), (max-aspect-ratio: 1/1) {
+  #root .admin-login-panel {
+    flex-basis: 100%;
+  }
+  #root .admin-login-form {
+    max-inline-size: none;
+  }
+  #root .admin-login-page-bgr {
+    display: none;
+  }
+  #root .admin-start-label {
+    margin-block-start: 5vh;
+  }
+  #root .admin-hero-copy h1 {
+    font-size: 6.4vw;
+  }
+  #root .admin-hero-copy p br {
+    display: none;
+  }
+  #root .admin-request-details .request-info-row {
+    display: grid;
+  }
+  #root .admin-hero-copy p {
+    white-space: normal;
+  }
+}
+#root .admin-news-card-placeholder {
+  background: #908e8e;
+}
+#root .admin-news-create-header .request-editor-toolbar {
+  width: auto;
+  justify-content: flex-start;
+  gap: 0.7vw;
+}

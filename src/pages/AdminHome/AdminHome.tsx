@@ -1,3 +1,4 @@
+import { Publish } from "../../components/DeskControls";
 import { logout } from "../../api";
 import { useAccount } from "../../adminData";
 import { useNavigate } from "react-router-dom";
@@ -79,38 +80,25 @@ export default function AdminHome() {
         <div className="admin-hero-content">
           <div className="admin-hero-copy">
             <h1>
-              Кабинет
-              <br />
+              Кабинет <br />
               администратора
             </h1>
 
             <p>
-              Вносите необходимые изменения в сайт,
-              <br />
-              управляйте заявками, предоставляйте доступ
-              <br />
-              сотрудникам для работы с сайтом
+              Вносите необходимые изменения в сайт, <br />
+              управляйте заявками, предоставляйте доступ <br />
+              сотрудникам для работы с сайтом
             </p>
 
             <div className="admin-hero-buttons">
-              <Link
-                to="/admin/requests"
-                className="admin-button admin-button-yellow"
-              >
-                открыть заявки
-              </Link>
-
-              <Link
-                to="/admin/services/email"
-                className="admin-button admin-button-blue"
-              >
-                уведомления
+              <Publish />
+              <Link to="/admin/me" className="admin-button admin-button-blue">
+                мой профиль
               </Link>
             </div>
           </div>
-
           <div className="admin-hero-note">
-            <p>Заявки со всех форм доступны в кабинете</p>
+            <p>Опубликованные изменения отображаются на сайте</p>
             <a href={import.meta.env.BASE_URL}>
               Открыть сайт <ArrowIcon />
             </a>

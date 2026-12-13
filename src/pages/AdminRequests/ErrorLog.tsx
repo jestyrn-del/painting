@@ -1,3 +1,4 @@
+import { Back } from "../../components/DeskControls";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AdminHeader } from "../../components/AdminHeader/AdminHeader";
@@ -14,7 +15,7 @@ export default function ErrorLog() {
     <main className="desk">
       <AdminHeader onSearch={search} />
       <section className="desk-stack">
-        <Link to="/admin/requests">← К заявкам</Link>
+        <Back to="/admin/requests" />
         <div className="desk-line">
           <h1>Заявки</h1>
           <strong>Журнал ошибок · {rows.length}</strong>
