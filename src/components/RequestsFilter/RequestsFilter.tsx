@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
-import { types } from "../../adminData";
+import { useEffect, useState } from "react";
+import previous from "../../assets/CalendarPrevious.svg";
+import { types, manualStatuses } from "../../adminData";
 import "./RequestsFilter.css";
 
 import Close from "../../../public/Assets/Common-Close.svg";
@@ -10,6 +11,7 @@ export type RequestFilters = {
   form: string;
   direction: string;
   date: string;
+  tag: string;
 };
 
 type RequestFiltersPopupProps = {
@@ -124,47 +126,10 @@ function Calendar({
   // Понедельник — первый день недели
   const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
 
-  const days = useMemo(() => {
-    const result: Array<{
-      date: number;
-      currentMonth: boolean;
-      value: string;
-    }> = [];
-
-    const previousMonthDays = new Date(year, month, 0).getDate();
-
-    for (let i = 0; i < firstDay; i++) {
-      const day = previousMonthDays - firstDay + i + 1;
-
-      result.push({
-        date: day,
-        currentMonth: false,
-        value: formatDate(new Date(year, month - 1, day)),
-      });
-    }
-
-    for (let day = 1; day <= daysInMonth; day++) {
-      result.push({
-        date: day,
-        currentMonth: true,
-        value: formatDate(new Date(year, month, day)),
-      });
-    }
-
-    let nextDay = 1;
-
-    while (result.length < 42) {
-      result.push({
-        date: nextDay,
-        currentMonth: false,
-        value: formatDate(new Date(year, month + 1, nextDay)),
-      });
-
-      nextDay++;
-    }
-
-    return result;
-  }, [year, month, firstDay, daysInMonth]);
+  const days = Array.from({ length: daysInMonth }, (_, index) => {
+    const date = index + 1;
+    return { date, value: formatDate(new Date(year, month, date)) };
+  });
 
   const changeMonth = (step: number) => {
     setVisibleMonth(new Date(year, month + step, 1));
@@ -172,7 +137,11 @@ function Calendar({
 
   return (
     <div
-      className="calendar-overlay"
+      className={
+        firstDay + daysInMonth > 35
+          ? "calendar-overlay six-weeks"
+          : "calendar-overlay"
+      }
       onClick={(e) => {
         e.stopPropagation();
         onDismiss();
@@ -196,7 +165,7 @@ function Calendar({
               onClick={() => changeMonth(-1)}
               aria-label="Предыдущий месяц"
             >
-              <img src={DownArrow} alt="" />
+              <img src={previous} alt="" />
             </button>
             <button
               type="button"
@@ -204,7 +173,7 @@ function Calendar({
               onClick={() => changeMonth(1)}
               aria-label="Следующий месяц"
             >
-              <img src={DownArrow} alt="" />
+              <img src={previous} alt="" />
             </button>
           </div>
         </div>
@@ -224,10 +193,13 @@ function Calendar({
                 type="button"
                 aria-label={day.value}
                 aria-pressed={isSelected}
-                key={`${day.value}-${index}`}
+                key={day.value}
+                style={
+                  index === 0 ? { gridColumnStart: firstDay + 1 } : undefined
+                }
                 className={[
                   "filter-calendar-day",
-                  !day.currentMonth ? "is-outside" : "",
+
                   isSelected ? "is-selected" : "",
                 ]
                   .filter(Boolean)
@@ -261,7 +233,7 @@ export function RequestFiltersPopup({
 }: RequestFiltersPopupProps) {
   const [filters, setFilters] = useState<RequestFilters>(initialFilters);
   const [openDropdown, setOpenDropdown] = useState<
-    "form" | "direction" | "date" | null
+    "form" | "direction" | "date" | "tag" | null
   >(null);
 
   const updateFilter = (key: keyof RequestFilters, value: string) => {
@@ -352,10 +324,27 @@ export function RequestFiltersPopup({
           )}
 
           <div className="request-filter-field">
-            <label>дата заявки</label>
+            <label>тег</label>
+            <CustomSelect
+              value={filters.tag || "Все теги"}
+              options={["Все теги", ...manualStatuses]}
+              isOpen={openDropdown === "tag"}
+              onToggle={() =>
+                setOpenDropdown(openDropdown === "tag" ? null : "tag")
+              }
+              onSelect={(value) => {
+                updateFilter("tag", value === "Все теги" ? "" : value);
+                setOpenDropdown(null);
+              }}
+            />
+          </div>
+          <div className="request-filter-field">
+            <label>дата</label>
 
             <button
               type="button"
+              aria-expanded={openDropdown === "date"}
+              aria-haspopup="dialog"
               className={`filter-date-trigger ${
                 openDropdown === "date" ? "is-open" : ""
               }`}

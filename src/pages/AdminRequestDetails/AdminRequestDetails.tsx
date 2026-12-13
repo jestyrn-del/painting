@@ -1,3 +1,4 @@
+import { editorLinkEvents } from "../../components/editorLinks";
 import {
   StatusMenu,
   ArchiveDialog,
@@ -88,7 +89,7 @@ function Card({
       await changeStatus(item.id, codes[saved], status);
       window.dispatchEvent(new Event("requests-changed"));
       setSaved(status);
-      if (status === "Завершено") reload();
+      if (status === "Завершено" || status === "Отменено") reload();
     });
   const handleSend = () =>
     run(async () => {
@@ -150,6 +151,7 @@ function Card({
       setMessage(editor.getText());
     },
     editorProps: {
+      handleDOMEvents: editorLinkEvents,
       attributes: {
         class: "request-editor-input",
         "aria-label": "Текст ответа на заявку",

@@ -8,7 +8,13 @@ import person from "../../../public/Assets/Common-profile.svg";
 import chief from "../../assets/Chief.svg";
 import "./AdminList.css";
 
-type User = { userId: string; email: string; username: string; role: string };
+type User = {
+  userId: string;
+  email: string;
+  username: string;
+  displayName?: string;
+  role: string;
+};
 export default function AdminList() {
   return useAccount().role.includes("SuperAdmin") ? (
     <Directory />
@@ -43,6 +49,7 @@ function Directory() {
     const fields = new FormData(e.currentTarget);
     void perform(async () => {
       await admin("/users/local", "POST", {
+        displayName: String(fields.get("displayName")).trim(),
         email: String(fields.get("email")).trim(),
         password: fields.get("password"),
       });
@@ -71,7 +78,8 @@ function Directory() {
     });
   }
   const visible = data?.filter((u) =>
-    (u.username + " " + u.email)
+    [u.displayName, u.username, u.email]
+      .join(" ")
       .toLowerCase()
       .includes(filter.trim().toLowerCase()),
   );
@@ -100,6 +108,18 @@ function Directory() {
               <form className="invite-panel" onSubmit={submit}>
                 <img src={person} alt="" />
                 <div>
+                  <label>
+                    Имя
+                    <input
+                      type="text"
+                      name="displayName"
+                      required
+                      autoComplete="off"
+                      maxLength={100}
+                      pattern=".*\S.*"
+                      placeholder="Имя администратора"
+                    />
+                  </label>
                   <label>
                     E-mail
                     <input
@@ -149,9 +169,15 @@ function Directory() {
                   <article key={u.userId}>
                     <img src={main ? chief : person} alt="" />
                     <div>
-                      <h2>
-                        {main ? "Главный администратор" : "Администратор"}
-                      </h2>
+                      <div className="admin-name-row">
+                        <h2>
+                          {u.displayName ||
+                            (u.username && u.username !== u.email
+                              ? u.username
+                              : u.email.split("@")[0])}
+                        </h2>
+                        {main && <strong>главный</strong>}
+                      </div>
                       <p>{u.email}</p>
                       {!main && (
                         <div className="desk-line">

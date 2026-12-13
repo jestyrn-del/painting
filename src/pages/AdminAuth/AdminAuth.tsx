@@ -1,4 +1,3 @@
-import mark from "../../assets/AdminLoginMark.svg";
 import { login } from "../../api";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -122,7 +121,6 @@ export default function AdminAuth() {
             </button>
           </form>
         </div>
-        <img className="login-mark" src={mark} alt="" />
       </section>
 
       <img className="admin-login-page-bgr" src={Background} alt="Background" />

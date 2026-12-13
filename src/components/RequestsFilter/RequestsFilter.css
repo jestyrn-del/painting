@@ -9,75 +9,57 @@
 }
 
 .request-filters-popup {
+  --unit: clamp(0.0625rem, min(0.078125vw, 0.125vh), 0.095rem);
   position: relative;
-  width: 31vw;
-  padding: 4vh 3vw;
+  box-sizing: border-box;
+  width: min(92vw, calc(386 * var(--unit)));
+  padding: calc(30 * var(--unit)) min(8vw, calc(40 * var(--unit)));
   display: flex;
   flex-direction: column;
-  gap: 3vh;
-  background: var(--white);
-  border-radius: var(--admin-caption);
-  box-shadow: 0 1vw 4vh rgba(170, 170, 170, 0.12);
-  color: var(--navy);
+  gap: calc(23 * var(--unit));
+  background: white;
+  border-radius: calc(10 * var(--unit));
+  color: black;
+  font:
+    400 calc(12 * var(--unit))/1.25 Onest,
+    sans-serif;
+  margin: auto;
 }
-
 .request-filters-close {
-  width: 3.5vh;
-  height: 3.5vh;
+  width: 2em;
+  height: 2em;
   padding: 0;
   margin-left: auto;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
   border: none;
   background: transparent;
   cursor: pointer;
+  font: inherit;
 }
-
 .request-filters-close img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
 }
-
 .request-filters-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 1vh;
+  display: grid;
+  gap: calc(8 * var(--unit));
 }
-
-.request-filters-header {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-}
-
 .request-filters-header h2 {
   margin: 0;
-  font-size: 3.5vh;
-  font-weight: 600;
-  color: var(--navy);
+  font:
+    600 calc(24 * var(--unit))/1.125 Onest,
+    sans-serif;
 }
-
 .request-filter-field {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2vw;
+  display: grid;
+  gap: calc(5 * var(--unit));
 }
-
-.request-filter-field > label {
-  font-size: var(--admin-body);
-  font-weight: 500;
-  color: var(--navy);
-}
-
-/* Выпадающие списки и поле даты */
 .filter-select-trigger,
 .filter-date-trigger {
   width: 100%;
-  min-height: var(--admin-control-height);
-  padding: 0 1.2vw;
+  min-height: calc(35 * var(--unit));
+  padding: 0 calc(10 * var(--unit));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -85,7 +67,7 @@
   background: var(--paper);
   border: none;
   color: var(--navy);
-  font-size: var(--admin-body);
+  font: inherit;
   text-align: left;
   cursor: pointer;
   transition: border-color 0.2s ease;
@@ -97,8 +79,8 @@
 }
 
 .filter-select-arrow {
-  width: 1.8vh;
-  height: 1vh;
+  width: 0.67em;
+  height: 0.42em;
   flex-shrink: 0;
   transition: transform 0.2s ease;
 }
@@ -141,6 +123,9 @@
   color: var(--orange);
 }
 
+.filter-date-trigger {
+  min-height: calc(34 * var(--unit));
+}
 .filter-date-trigger.is-open {
   border-color: var(--orange);
 }
@@ -165,13 +150,14 @@
 }
 
 .request-filters-apply {
-  min-height: var(--admin-control-height);
-  padding: 0 2vw;
+  min-height: calc(35 * var(--unit));
+  padding: 0 1em;
   border: none;
   border-radius: var(--admin-radius);
   background: var(--navy);
   color: var(--paper);
-  font-size: 1.8vh;
+  font: inherit;
+  min-width: 10em;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.2s ease;
@@ -181,13 +167,6 @@
   background: var(--cookie-black);
 }
 
-.request-filters-popup {
-  width: auto;
-  min-inline-size: min(92vw, max(31vw, 23rem));
-  max-inline-size: 92vw;
-  overflow: visible;
-  margin: auto;
-}
 .request-filters-overlay {
   overflow: auto;
   padding: 3vh 0;
@@ -200,25 +179,42 @@
 .filter-select-option {
   flex: none;
 }
+/* Anchor to the filter panel even when an extra direction field appears. */
+.request-filter-field:has(.calendar-overlay) {
+  position: static;
+}
+.calendar-overlay.six-weeks {
+  --extra-week: 52;
+}
 .calendar-overlay {
+  position: absolute;
+  left: calc(100% - 29 * var(--unit));
+  /* Align with the reference, shifting up for six-week months on short screens. */
+  top: min(
+    calc(153.5 * var(--unit)),
+    calc(50vh - (225 + var(--extra-week, 0)) * var(--unit))
+  );
+  z-index: 50;
+}
+.calendar-overlay::before {
+  content: "";
   position: fixed;
   inset: 0;
-  display: grid;
-  place-items: center;
-  z-index: 5;
-  background: #0e213b30;
 }
 .filter-calendar {
+  position: relative;
+  box-sizing: border-box;
+  inline-size: min(92vw, calc(340 * var(--unit)));
+  padding: calc(20 * var(--unit));
   background: white;
-  border-radius: 1em;
-  box-shadow: 0 0.4em 2em #0e213b22;
-  display: grid;
-  gap: 1em;
-  padding: 1.35em;
-  inline-size: min(92vw, 24em);
-  max-height: 92vh;
+  border-radius: calc(12 * var(--unit));
+  box-shadow: 0 0.25em 2em #aaa2;
+  color: black;
+  font:
+    500 calc(14 * var(--unit))/1.25 Onest,
+    sans-serif;
+  max-height: 94vh;
   overflow: auto;
-  font-size: clamp(0.875rem, 1.08vw, 1.2rem);
 }
 .filter-calendar-header,
 .calendar-bottom,
@@ -226,58 +222,77 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.45em;
-  font-weight: 600;
+}
+.filter-calendar-header {
+  font-size: calc(16 * var(--unit));
+  margin-bottom: 1.25em;
 }
 .filter-calendar button {
   font: inherit;
-  border: 0;
   background: transparent;
+  border: 0;
   color: inherit;
   padding: 0;
   cursor: pointer;
 }
-.filter-calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.15em;
+.filter-calendar-arrows {
+  margin-right: -0.75em;
 }
-.filter-calendar-grid > *,
 .filter-calendar-arrow {
   display: grid;
   place-items: center;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  min-width: 0;
+  inline-size: 2em;
+  block-size: 1.25em;
+}
+.filter-calendar-arrow img {
+  inline-size: 0.5em;
+}
+.filter-calendar-arrow.next img {
+  transform: rotate(180deg);
+}
+.filter-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, calc(32 * var(--unit))));
+  justify-content: space-between;
+  justify-items: center;
+  row-gap: calc(20 * var(--unit));
+  max-width: calc(284 * var(--unit));
 }
 .filter-calendar-weekday {
-  font-weight: 600;
-  color: #586779;
+  line-height: calc(18 * var(--unit));
 }
-.filter-calendar button.is-outside {
-  color: #939ba6;
+.filter-calendar-day {
+  inline-size: min(100%, calc(32 * var(--unit)));
+  aspect-ratio: 1;
+  border-radius: 50%;
 }
 .filter-calendar button:hover {
   background: #fff0d3;
 }
 .filter-calendar button.is-selected {
-  color: var(--navy);
+  color: white;
   background: var(--orange);
 }
-.filter-calendar-arrow {
-  width: 2em;
-}
-.filter-calendar-arrow img {
-  width: 0.9em;
-}
-.filter-calendar-arrow.previous img {
-  transform: rotate(90deg);
-}
-.filter-calendar-arrow.next img {
-  transform: rotate(-90deg);
+.calendar-bottom {
+  margin-top: 1em;
+  font-size: calc(12 * var(--unit));
 }
 .calendar-bottom button {
-  padding: 0.5em 0.7em;
-  border-radius: var(--admin-radius);
+  padding: 0.65em 1.2em;
   background: var(--paper);
+  border-radius: 0.4em;
+  color: var(--navy);
+}
+@media (max-width: 63.99rem), (max-height: 40rem) {
+  .calendar-overlay {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #0e213b22;
+  }
+  .filter-calendar-grid {
+    max-width: none;
+    row-gap: min(2vh, 1.4em);
+  }
 }

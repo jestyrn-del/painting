@@ -104,6 +104,7 @@ export default function AdminRequests() {
     form: "",
     direction: "",
     date: "",
+    tag: "",
   });
 
   const [contextMenu, setContextMenu] = useState<RequestContextMenu>(null);
@@ -165,6 +166,8 @@ export default function AdminRequests() {
         matchesForm &&
         matchesDirection &&
         matchesDate &&
+        (!requestFilters.tag ||
+          labels[request.status] === requestFilters.tag) &&
         (!query || searchableText.includes(query))
       );
     });
@@ -269,7 +272,12 @@ export default function AdminRequests() {
                 className="admin-requests-filter-button"
                 onClick={() => {
                   showArchive(!archive);
-                  setRequestFilters({ form: "", direction: "", date: "" });
+                  setRequestFilters({
+                    form: "",
+                    direction: "",
+                    date: "",
+                    tag: "",
+                  });
                   setSearchQuery("");
                   setContextMenu(null);
                 }}

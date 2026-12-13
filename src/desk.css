@@ -711,12 +711,6 @@
   padding: 0.85em;
   font: 600 var(--admin-caption) Onest;
 }
-#root .admin-login-panel .login-mark {
-  position: absolute;
-  right: 3.5vw;
-  bottom: 6vh;
-  inline-size: 3.3vw;
-}
 #root .admin-home-header,
 #root .admin-login-header {
   width: auto;

@@ -79,8 +79,10 @@
   flex-wrap: wrap;
   gap: 1em;
   position: absolute;
-  inset: auto 1em 1em;
-  justify-content: flex-end;
+  inset: 0;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
   z-index: 2;
   pointer-events: none;
 }

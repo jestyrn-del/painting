@@ -2,7 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, Outlet, useOutletContext } from "react-router-dom";
 import { admin } from "./api";
 export function useAccount() {
-  return useOutletContext<{ mail: string; role: string[] }>();
+  return useOutletContext<{
+    mail: string;
+    displayName?: string;
+    role: string[];
+  }>();
 }
 export type Item = {
   id: string;
@@ -86,9 +90,11 @@ export function useData<T>(path: string) {
 }
 
 export function AdminGate() {
-  const { data, pending, reload } = useData<{ mail: string; role: string[] }>(
-    "/auth/me",
-  );
+  const { data, pending, reload } = useData<{
+    mail: string;
+    displayName?: string;
+    role: string[];
+  }>("/auth/me");
   useEffect(() => {
     window.addEventListener("focus", reload);
     return () => window.removeEventListener("focus", reload);

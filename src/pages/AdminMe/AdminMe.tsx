@@ -47,7 +47,7 @@ function Password({ label, name }: { label: string; name: string }) {
   );
 }
 export default function AdminMe() {
-  const { mail, role } = useAccount();
+  const { mail, role, displayName } = useAccount();
   const count = Object.keys(sessionStorage).filter((key) =>
     key.startsWith("news-draft:" + mail + ":"),
   ).length;
@@ -63,7 +63,7 @@ export default function AdminMe() {
       <AdminHeader />
       <section className="desk-stack">
         <div className="desk-line">
-          <h1>{mail.split("@")[0]}</h1>
+          <h1>{displayName || mail.split("@")[0]}</h1>
           <button
             className="desk-btn"
             onClick={() => {
@@ -124,7 +124,7 @@ export default function AdminMe() {
                 <h3>{title}</h3>
                 <label>
                   Имя
-                  <input defaultValue={mail.split("@")[0]} />
+                  <input defaultValue={displayName || mail.split("@")[0]} />
                 </label>
                 <label>
                   Привязанная почта

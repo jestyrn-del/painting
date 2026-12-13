@@ -1,3 +1,4 @@
+import { editorLinkEvents } from "../../components/editorLinks";
 import { EditorTools } from "../../components/EditorTools";
 import TextAlign from "@tiptap/extension-text-align";
 import picture from "../../assets/AdminImage.svg";
@@ -20,6 +21,7 @@ export default function AdminNewsEdit() {
   );
   const [format, setFormat] = useState(false);
   const editor = useEditor({
+    editorProps: { handleDOMEvents: editorLinkEvents },
     shouldRerenderOnTransaction: true,
     onFocus: () => setFormat(true),
     extensions: [
