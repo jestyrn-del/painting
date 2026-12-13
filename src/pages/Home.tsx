@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
 import "./Home.css";
-import '../components/ContactsInputPart/ContactsInputPart.css';
 
 import { Header } from '../components/Header/Header';
 import ContactsInput from '../components/ContactsInputPart/ContactsInputPart';
@@ -10,8 +9,7 @@ import ProductionVisitModal from "../components/ProductionVisitModal/ProductionV
 
 import { Link } from "react-router-dom";
 
-import HlsVideo from "../HlsVideo";
-import '../../public/Assets/Fonts/Onest/Onest-use.css';
+import Video from "../Video";
 
 // Common elements
 import LogoVeteran from "../../public/Assets/Common-Logo-Veteran.svg";
@@ -292,6 +290,7 @@ function ServicesOverview() {
 
               <div className="service-card-image">
                 <img
+                  loading="lazy" decoding="async"
                   src={assetUrl(`Assets/Stats-image-${index + 1}.svg`)}
                   alt={service.title}
                 />
@@ -372,9 +371,9 @@ function CompanyStats() {
             <span>порошковые краски</span>
 
             <div className="stats-video-preview">
-              <HlsVideo
+              <Video
                 src={assetUrl("Assets/company-stats-video.mp4")}
-                autoPlay
+                deferred
               />
             </div>
           </div>
@@ -729,7 +728,7 @@ function Projects() {
                     ×
                   </button>
 
-                  <HlsVideo src={activeVideo} autoPlay />
+                  <Video src={activeVideo} />
                 </div>
               )}
             </article>
@@ -1198,6 +1197,7 @@ function Footer() {
             <div className="footer-side">
               <div className="footer-map-card" aria-label="Карта производства">
                 <iframe
+                  loading="lazy"
                   src="https://yandex.com/map-widget/v1/?ll=39.603370%2C47.208037&mode=search&ol=geo&ouri=ymapsbm1%3A%2F%2Fgeo%3Fdata%3DCgoxNDg4MTc3MjQ3EmbQoNC-0YHRgdC40Y8sINCg0L7RgdGC0L7Qsi3QvdCwLdCU0L7QvdGDLCDQnNCw0YjQuNC90L7RgdGC0YDQvtC40YLQtdC70YzQvdGL0Lkg0L_QtdGA0LXRg9C70L7QuiwgNy8xMTAiCg3aaR5CFQjVPEI%2C&z=17.23"
                   width="100%"
                   height="100%"

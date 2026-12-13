@@ -8,7 +8,7 @@ import "./AboutPage.css";
 import { Header } from '../../components/Header/Header';
 
 // Background
-import Background from '../../../public/Assets/Development-Page.svg';
+const Background = `${import.meta.env.BASE_URL}Assets/Development-Page.svg`;
 
 // Decorations
 import Decoration from '../../../public/Assets/Common-Icon.svg';

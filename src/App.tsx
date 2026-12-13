@@ -2,13 +2,12 @@ import { lazy, Suspense } from "react";
 import { AdminGate } from "./adminData";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 
-import Home from "./pages/Home";
 
-import CookieBanner from "./components/CookieBanner/CookieBanner";
 
 import "./desk.css";
-import "../public/Assets/Fonts/Onest/Onest-use.css";
 
+const Home = lazy(() => import("./pages/Home"));
+const CookieBanner = lazy(() => import("./components/CookieBanner/CookieBanner"));
 const AdminHome = lazy(() => import("./pages/AdminHome/AdminHome"));
 const AdminRequests = lazy(() => import("./pages/AdminRequests/AdminRequests"));
 const AdminRequestDetails = lazy(
@@ -64,7 +63,7 @@ export default function App() {
         </Routes>
       </Suspense>
 
-      {!pathname.startsWith("/admin") && <CookieBanner />}
+      {!pathname.startsWith("/admin") && <Suspense fallback={null}><CookieBanner /></Suspense>}
     </>
   );
 }

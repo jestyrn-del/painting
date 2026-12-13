@@ -13,7 +13,7 @@ function NewsCard({ item }: { item: NewsItem }) {
   return (
     <article className="admin-news-card">
       {item.image ? (
-        <img className="admin-news-card-image" src={item.image} alt="" />
+        <img loading="lazy" decoding="async" className="admin-news-card-image" src={item.image} alt="" />
       ) : (
         <div className="admin-news-card-image admin-news-card-placeholder"></div>
       )}

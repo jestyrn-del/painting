@@ -182,7 +182,7 @@
 
 @font-face {
  font-family:"Mazzard M";
- src:url("../../../public/Assets/Fonts/Mazzard/MazzardM-Medium.ttf") format("truetype");
+ src:url("../../assets/MazzardM-Medium.ttf") format("truetype");
  font-weight:500;
  font-display:swap;
 }
