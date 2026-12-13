@@ -1,4 +1,4 @@
-const ExampleCardImage = `${import.meta.env.BASE_URL}Assets/Solution-image-2.svg`;
+const ExampleCardImage = `${import.meta.env.BASE_URL}Assets/Common-palette.svg`;
 
 export type NewsItem = {
   id: number;

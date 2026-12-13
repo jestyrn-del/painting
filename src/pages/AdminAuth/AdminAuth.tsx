@@ -1,4 +1,5 @@
-import {login} from "../../api";
+import mark from "../../assets/AdminLoginMark.svg";
+import { login } from "../../api";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -27,15 +28,17 @@ export default function AdminAuth() {
     setIsLoading(true);
 
     try {
-      await login(email.trim(),password);
-      const id=sessionStorage.getItem("painting.returnRequest");
+      await login(email.trim(), password);
+      const id = sessionStorage.getItem("painting.returnRequest");
       sessionStorage.removeItem("painting.returnRequest");
-      navigate(id ? "/admin/requests/"+id : "/admin/home",{replace:true});
-    } 
-    catch (error) {
-      setError(error instanceof Error ? error.message : "Не удалось выполнить вход. Проверьте данные.");
-    }
-    finally {
+      navigate(id ? "/admin/requests/" + id : "/admin/home", { replace: true });
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Не удалось выполнить вход. Проверьте данные.",
+      );
+    } finally {
       setIsLoading(false);
     }
   };
@@ -44,31 +47,48 @@ export default function AdminAuth() {
     <main className="admin-login-page">
       <header className="admin-login-header">
         <img src={Logo} alt="logo" />
-        <Link to="/"> Открыть сайт <img src={Arrow} alt="arrow" /> </Link>
+        <Link to="/">
+          {" "}
+          Открыть сайт <img src={Arrow} alt="arrow" />{" "}
+        </Link>
       </header>
 
       <section className="admin-login-panel">
         <div className="admin-login-content">
           <h1 className="admin-login-title">
             Кабинет
-            <br/>
+            <br />
             администратора
           </h1>
 
           <form className="admin-login-form" onSubmit={handleSubmit}>
             <div className="admin-login-field">
-              <label htmlFor="admin-email">
-                Электронная почта
-              </label>
+              <label htmlFor="admin-email">почта</label>
 
-              <input id="admin-email" type="email" placeholder="Ваша почта" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" required/>
+              <input
+                id="admin-email"
+                type="email"
+                placeholder="Ваш e-mail"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="username"
+                required
+              />
             </div>
 
             <div className="admin-login-field">
-              <label htmlFor="admin-password">Пароль</label>
+              <label htmlFor="admin-password">пароль</label>
 
               <div className="admin-login-password">
-                <input id="admin-password" type={showPassword ? "text" : "password"} placeholder="Пароль" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required/>
+                <input
+                  id="admin-password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Пароль"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
 
                 <button
                   className="admin-login-password-toggle"
@@ -98,10 +118,11 @@ export default function AdminAuth() {
               type="submit"
               disabled={isLoading}
             >
-              {isLoading ? "Входим..." : "Войти"}
+              {isLoading ? "Входим..." : "войти"}
             </button>
           </form>
         </div>
+        <img className="login-mark" src={mark} alt="" />
       </section>
 
       <img className="admin-login-page-bgr" src={Background} alt="Background" />

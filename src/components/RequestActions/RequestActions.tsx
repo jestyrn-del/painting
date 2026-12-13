@@ -1,3 +1,4 @@
+import closeIcon from "../../../public/Assets/Common-Close.svg";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { manualStatuses, type RequestStatus } from "../../adminData";
@@ -165,7 +166,9 @@ export function ArchiveDialog({
           className="archive-close"
           aria-label="Закрыть"
           onClick={onCancel}
-        />
+        >
+          <img src={closeIcon} alt="" />
+        </button>
         <div className="archive-body">
           <h3 id="archive-title">
             {restore ? "Восстановить заявку?" : "Удалить заявку?"}

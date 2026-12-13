@@ -1,3 +1,4 @@
+import { Back } from "../../components/DeskControls";
 import { useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { AdminHeader } from "../../components/AdminHeader/AdminHeader";
@@ -23,7 +24,7 @@ function Settings({ id, title }: { id: string; title: string }) {
     <main className="desk">
       <AdminHeader />
       <section className="desk-stack">
-        <Link to="/admin/forms">← Назад</Link>
+        <Back to="/admin/forms" />
         <div className="desk-line">
           <h1>Форма {title}</h1>
           <button
@@ -33,7 +34,7 @@ function Settings({ id, title }: { id: string; title: string }) {
               setSaved(true);
             }}
           >
-            сохранить черновик
+            сохранить изменения
           </button>
         </div>
         <h2>Прием данных из формы</h2>

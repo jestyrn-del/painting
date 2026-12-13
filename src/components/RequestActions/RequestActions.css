@@ -31,8 +31,6 @@
 .archive-body button:first-child {color:var(--orange-lock)}
 .archive-panel button:hover {background:var(--paper-secondary)}
 .archive-close {align-self:flex-end;width:1.875vw;height:1.875vw;border-radius:50%;position:relative}
-.archive-close::before,.archive-close::after {content:"";position:absolute;inset:0;margin:auto;height:.1vw;width:1.05vw;transform:rotate(45deg);background:var(--ink)}
-.archive-close::after {transform:rotate(-45deg)}
 .request-status{font-size:max(.65rem,.78vw);line-height:1.25;padding:.4em .6em}
 .request-status-details-select,.request-status-menu button,.archive-body p{font-size:var(--admin-body);line-height:1.3}
 .request-status-menu{width:auto;min-inline-size:max(12em,14vw);gap:1em;padding:1.4em;font-size:var(--admin-body)}
@@ -43,4 +41,4 @@
 .archive-body h3{font-size:var(--desk-h3)}
 .archive-body button{width:auto;height:auto;flex:1;padding:.85em 2em;font-size:var(--admin-caption);line-height:1.25}
 .archive-close{width:2em;height:2em;font-size:var(--admin-caption)}
-.archive-close::before,.archive-close::after{width:1em;height:.1em}
+.archive-close img{display:block;width:100%}

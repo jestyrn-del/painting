@@ -1,9 +1,9 @@
+import { Back } from "../../components/DeskControls";
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import "./AdminNews.css";
 
-import ArrowDark from "../../../public/Assets/Common-Right-Arrow-Dark.svg";
 import Arrow from "../../../public/Assets/Common-Right-Arrow.svg";
 import AddDark from "../../../public/Assets/Common-Add-Dark.svg";
 
@@ -16,9 +16,7 @@ function NewsCard({ item }: { item: NewsItem }) {
       {item.image ? (
         <img className="admin-news-card-image" src={item.image} alt="" />
       ) : (
-        <div className="admin-news-card-image admin-news-card-placeholder">
-          <span>V</span>
-        </div>
+        <div className="admin-news-card-image admin-news-card-placeholder"></div>
       )}
 
       <div className="admin-news-card-content">
@@ -44,7 +42,6 @@ function NewsCard({ item }: { item: NewsItem }) {
 
 export default function AdminNews() {
   const [search, setSearch] = useState("");
-  const navigate = useNavigate();
 
   const filteredNews = useMemo(() => {
     const value = search.trim().toLowerCase();
@@ -65,23 +62,13 @@ export default function AdminNews() {
 
       <div className="admin-news-shell">
         <section className="admin-news-content">
-          <div className="admin-news-back">
-            <button
-              type="button"
-              className="admin-news-back-button"
-              onClick={() => navigate(-1)}
-            >
-              <img src={ArrowDark} alt="" />
-              <span>Назад</span>
-            </button>
-          </div>
-
+          <Back to="/admin/home" />
           <div className="admin-news-title-row">
             <h1>Новостной поток</h1>
 
             <Link className="admin-news-create-button" to="/admin/news/create">
               <img src={AddDark} alt="add" />
-              <span>Добавить новость</span>
+              <span>добавить новость</span>
             </Link>
           </div>
 

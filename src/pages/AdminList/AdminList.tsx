@@ -1,264 +1,179 @@
 import { AdminHeader } from "../../components/AdminHeader/AdminHeader";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useAccount, useData } from "../../adminData";
-import { Link, Navigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
+import { Back, Close } from "../../components/DeskControls";
+import person from "../../../public/Assets/Common-profile.svg";
+import add from "../../../public/Assets/Common-Add-Dark.svg";
+import arrow from "../../../public/Assets/Common-Right-Arrow.svg";
 import "./AdminList.css";
 
-type Admin = {
-  id: string;
-  draft?: boolean;
-  name: string;
-  email: string;
-  isMain?: boolean;
-  canManageAdmins: boolean;
-};
-
 type User = { userId: string; email: string; username: string; role: string };
+type Draft = { email: string; canManageAdmins: boolean };
 export default function AdminList() {
-  const { role } = useAccount();
+  const { role, mail } = useAccount();
   return role.includes("SuperAdmin") ? (
-    <Directory />
+    <Directory owner={mail} />
   ) : (
     <Navigate replace to="/admin/home" />
   );
 }
-function Directory() {
+function Directory({ owner }: { owner: string }) {
   const { data, pending } = useData<User[]>("/users");
-  const [editing, setEditing] = useState<string>();
-  const [removing, remove] = useState(false);
-  const [admins, setAdmins] = useState<Admin[]>([]);
-  const visible = [
-    ...(data ?? []).map((u): Admin => ({
-      id: u.userId,
-      name: u.username === u.email ? u.email.split("@")[0] : u.username,
-      email: u.email,
-      isMain: u.role.includes("SuperAdmin"),
-      canManageAdmins: u.role.includes("SuperAdmin"),
-    })),
-    ...admins,
-  ];
-  function open(item?: Admin) {
-    setName(item?.name ?? "");
-    setEmail(item?.email ?? "");
-    setCanManageAdmins(item?.canManageAdmins ?? false);
-    setEditing(item?.id);
-    remove(false);
-    setIsModalOpen(true);
+  const [filter, search] = useState("");
+  const [adding, show] = useState(false);
+  const [error, setError] = useState("");
+  const notice = useRef<HTMLDialogElement>(null);
+  const key = "admin-drafts:" + owner;
+  const [drafts, setDrafts] = useState<Draft[]>(() =>
+    JSON.parse(sessionStorage.getItem(key) ?? "[]"),
+  );
+  const chiefKey = "chief-draft:" + owner;
+  const [chief, setChief] = useState(
+    () => sessionStorage.getItem(chiefKey) ?? owner,
+  );
+  function transfer(email: string) {
+    sessionStorage.setItem(chiefKey, email);
+    setChief(email);
+    notice.current?.showModal();
   }
-  const [filter, setFilter] = useState("");
-
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [canManageAdmins, setCanManageAdmins] = useState(false);
-
-  const togglePermission = (id: string) => {
-    setAdmins((current) =>
-      current.map((admin) =>
-        admin.id === id
-          ? { ...admin, canManageAdmins: !admin.canManageAdmins }
-          : admin,
-      ),
-    );
-  };
-
-  const handleAddAdmin = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const newAdmin: Admin = {
-      id: editing ?? crypto.randomUUID(),
+  const list = [
+    ...(data ?? []).map((u) => ({
+      email: u.email,
+      name: u.username === u.email ? u.email.split("@")[0] : u.username,
+      draft: false,
+    })),
+    ...drafts.map((d) => ({
+      email: d.email,
+      name: d.email.split("@")[0],
       draft: true,
-      name: name.trim(),
-      email: email.trim(),
-      canManageAdmins,
-    };
-
-    setAdmins((current) =>
-      editing
-        ? current.map((a) => (a.id === editing ? newAdmin : a))
-        : [...current, newAdmin],
-    );
-
-    setName("");
-    setEmail("");
-    setCanManageAdmins(false);
-    setIsModalOpen(false);
-  };
-
+    })),
+  ];
+  const visible = list.filter((u) =>
+    (u.name + " " + u.email)
+      .toLowerCase()
+      .includes(filter.trim().toLowerCase()),
+  );
+  function save(next: Draft[]) {
+    sessionStorage.setItem(key, JSON.stringify(next));
+    setDrafts(next);
+  }
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fields = new FormData(e.currentTarget);
+    const email = String(fields.get("email")).trim().toLowerCase();
+    if (list.some((x) => x.email.toLowerCase() === email)) {
+      setError("Этот адрес уже добавлен");
+      return;
+    }
+    const canManageAdmins = fields.has("canManageAdmins");
+    save([
+      ...drafts.map((d) =>
+        canManageAdmins ? { ...d, canManageAdmins: false } : d,
+      ),
+      { email, canManageAdmins },
+    ]);
+    show(false);
+    search("");
+    if (canManageAdmins) transfer(email);
+  }
   return (
-    <main className="admin-users">
-      <AdminHeader onSearch={setFilter} />
-
-      <section className="admin-users-content">
-        <Link to="/admin/home" className="admin-users-back">
-          <span>←</span>
-          Назад
-        </Link>
-
-        <div className="admin-users-heading">
+    <main className="admin-users desk">
+      <AdminHeader onSearch={search} />
+      <section className="desk-stack">
+        <Back to="/admin/home" />
+        <div className="desk-line">
           <h1>Администраторы</h1>
-
           <button
-            type="button"
-            className="admin-users-add-button"
-            onClick={() => open()}
+            className="desk-btn accent add-admin"
+            aria-expanded={adding}
+            onClick={() => {
+              show(!adding);
+              setError("");
+            }}
           >
-            <span>+</span>
-            Добавить администратора
+            <img src={add} alt="" />
+            добавить администратора
           </button>
         </div>
-
-        <p className="desk-note">
-          Черновики видны до выхода из раздела. Они не меняют права доступа и не
-          отправляют приглашений.
-        </p>
-        {!data && pending}
-        <div className="admin-users-grid">
-          {visible
-            .filter((a) =>
-              (a.name + " " + a.email)
-                .toLowerCase()
-                .includes(filter.trim().toLowerCase()),
-            )
-            .map((admin) => (
-              <article className="admin-user-card" key={admin.id}>
-                <div className="admin-user-main">
-                  <svg
-                    className="admin-user-icon"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    />
-                    <path
-                      d="M4.5 20c.5-3.5 3.2-5.5 7.5-5.5s7 2 7.5 5.5"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-
-                  <div className="admin-user-info">
-                    <div className="admin-user-name-row">
-                      <h2>{admin.name}</h2>
-                      {admin.draft && (
-                        <button
-                          className="desk-btn"
-                          onClick={() => open(admin)}
-                        >
-                          Черновик ✎
-                        </button>
-                      )}
-
-                      {admin.isMain && (
-                        <span className="admin-user-main-label">главный</span>
-                      )}
-                    </div>
-
-                    <p>{admin.email}</p>
-                  </div>
-                </div>
-
-                <label className="admin-user-permission">
-                  <input
-                    type="checkbox"
-                    checked={admin.canManageAdmins}
-                    disabled={!admin.draft}
-                    onChange={() => togglePermission(admin.id)}
-                  />
-
-                  <span>может редактировать администраторов</span>
-                </label>
-              </article>
-            ))}
-        </div>
-      </section>
-
-      {isModalOpen && (
-        <div
-          className="admin-users-modal-overlay"
-          onClick={() => setIsModalOpen(false)}
-        >
-          <div
-            className="admin-users-modal"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="admin-users-modal-close"
-              onClick={() => setIsModalOpen(false)}
-              aria-label="Закрыть"
-            >
-              ×
-            </button>
-
-            <h2>{editing ? "Изменить черновик" : "Добавить администратора"}</h2>
-
-            <p className="admin-users-modal-description">
-              Предпросмотр без выдачи доступа.
-            </p>
-
-            <form onSubmit={handleAddAdmin}>
+        {adding && (
+          <form className="invite-panel" onSubmit={submit}>
+            <img src={person} alt="" />
+            <div>
               <label>
-                Имя
-                <input
-                  type="text"
-                  placeholder="Имя администратора"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  required
-                />
-              </label>
-
-              <label>
-                Электронная почта
+                E-mail
                 <input
                   type="email"
-                  placeholder="example@mail.ru"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  name="email"
+                  autoFocus
                   required
+                  maxLength={256}
+                  placeholder="Почта нового администратора"
                 />
               </label>
-
-              <label className="admin-users-modal-permission">
-                <input
-                  type="checkbox"
-                  checked={canManageAdmins}
-                  onChange={(event) => setCanManageAdmins(event.target.checked)}
-                />
-                Может редактировать администраторов
+              <label>
+                <input type="checkbox" name="canManageAdmins" />
+                может редактировать администраторов
               </label>
-
-              <button type="submit" className="admin-users-modal-submit">
-                Сохранить черновик
-              </button>
-            </form>
-            {editing && (
-              <button
-                className="desk-btn desk-danger"
-                onClick={() => {
-                  if (!removing) {
-                    remove(true);
-                    return;
-                  }
-                  setAdmins((list) => list.filter((a) => a.id !== editing));
-                  setIsModalOpen(false);
-                }}
-              >
-                {removing ? "Подтвердить удаление" : "Удалить черновик"}
-              </button>
-            )}
-          </div>
+              {error && <p role="alert">{error}</p>}
+              <div>
+                <button type="button" onClick={() => show(false)}>
+                  Отмена
+                </button>
+                <button type="submit" disabled={!data}>
+                  Добавить
+                  <img src={arrow} alt="" />
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
+        <div className="admin-users-grid">
+          {visible.map((u) => (
+            <article key={u.email}>
+              <img src={person} alt="" />
+              <div>
+                <div className="desk-line">
+                  <h2>{u.name}</h2>
+                  <strong>
+                    {u.email === chief ? "главный" : u.draft ? "черновик" : ""}
+                  </strong>
+                </div>
+                <p>{u.email}</p>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={u.email === chief}
+                    disabled={u.email === chief}
+                    onChange={() => {
+                      save(
+                        drafts.map((d) => ({
+                          ...d,
+                          canManageAdmins: d.email === u.email,
+                        })),
+                      );
+                      transfer(u.email);
+                    }}
+                  />
+                  может редактировать администраторов
+                </label>
+              </div>
+            </article>
+          ))}
         </div>
-      )}
+        {!data ? pending : !visible.length && <p>Администраторы не найдены</p>}
+        <small>
+          Демо · добавление и права проверяются локально. Приглашения не
+          отправляются.
+        </small>
+      </section>
+      <dialog className="desk-dialog" ref={notice}>
+        <form method="dialog">
+          <Close />
+          <h3>Права выданы</h3>
+          <small>Демо · права переданы новому главному администратору</small>
+        </form>
+      </dialog>
     </main>
   );
 }

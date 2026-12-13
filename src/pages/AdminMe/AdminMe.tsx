@@ -1,3 +1,7 @@
+import { Close } from "../../components/DeskControls";
+import pen from "../../assets/AdminEdit.svg";
+import eye from "../../../public/Assets/Common-ShowPass-YEA.svg";
+import hidden from "../../../public/Assets/Common-ShowPass-NO.svg";
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAccount } from "../../adminData";
@@ -19,14 +23,23 @@ function Password({ label, name }: { label: string; name: string }) {
           autoComplete={
             name === "current" ? "current-password" : "new-password"
           }
-          placeholder="Пароль"
+          placeholder={
+            name === "current"
+              ? "Пароль"
+              : name === "next"
+                ? "Придумайте новый пароль"
+                : "Введите новый пароль еще раз"
+          }
         />
         <button
           type="button"
           aria-pressed={visible}
           onClick={() => toggle(!visible)}
         >
-          {visible ? "Скрыть" : "Показать"}
+          <img
+            src={visible ? eye : hidden}
+            alt={visible ? "Скрыть пароль" : "Показать пароль"}
+          />
         </button>
       </span>
     </label>
@@ -34,7 +47,12 @@ function Password({ label, name }: { label: string; name: string }) {
 }
 export default function AdminMe() {
   const { mail, role } = useAccount();
-  const main = role.includes("SuperAdmin");
+  const count = Object.keys(sessionStorage).filter((key) =>
+    key.startsWith("news-draft:" + mail + ":"),
+  ).length;
+  const main =
+    role.includes("SuperAdmin") &&
+    (sessionStorage.getItem("chief-draft:" + mail) ?? mail) === mail;
   const navigate = useNavigate();
   const [editing, edit] = useState(false);
   const [message, setMessage] = useState("");
@@ -64,11 +82,15 @@ export default function AdminMe() {
         <div className="me-grid">
           <article>
             <Profile />
+            {main && <span className="chief-tag">главный</span>}
             <div>
               <h3>{main ? "Главный администратор" : "Администратор"}</h3>
               <p>{mail}</p>
               <p>•••••••••••</p>
               {main && <p>может управлять администраторами</p>}
+              <p title="Сохранённые новости в этой вкладке">
+                Отредактировано новостей: {count}
+              </p>
             </div>
             <button
               type="button"
@@ -79,7 +101,7 @@ export default function AdminMe() {
                 setMessage("");
               }}
             >
-              ✎
+              <img src={pen} alt="" />
             </button>
           </article>
           {editing && (
@@ -122,15 +144,23 @@ export default function AdminMe() {
       </section>
       <dialog className="desk-dialog" ref={modal}>
         <form method="dialog">
-          <button className="desk-btn" aria-label="Закрыть">
-            ×
-          </button>
+          <Close />
           <h3 className="desk-danger">Удалить аккаунт?</h3>
           <p>
-            Для удаления аккаунта {mail} обратитесь к главному администратору.
-            Самостоятельное удаление пока недоступно.
+            Это действие нельзя отменить.
+            <br />
+            Убедитесь, что в системе остался главный администратор
           </p>
-          <button className="desk-btn">Назад</button>
+          <div className="delete-actions">
+            <button
+              disabled
+              title="Удаление не подключено"
+              className="desk-btn desk-danger"
+            >
+              удалить аккаунт
+            </button>
+            <button className="desk-btn">назад</button>
+          </div>
         </form>
       </dialog>
     </main>
