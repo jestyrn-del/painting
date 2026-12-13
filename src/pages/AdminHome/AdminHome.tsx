@@ -1,5 +1,5 @@
 import { logout } from "../../api";
-import { useAdminEmail } from "../../adminData";
+import { useAccount } from "../../adminData";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { useState } from "react";
@@ -20,7 +20,7 @@ function ArrowIcon() {
 }
 
 export default function AdminHome() {
-  const email = useAdminEmail();
+  const { mail: email, role } = useAccount();
   const navigate = useNavigate();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
 
@@ -130,10 +130,12 @@ export default function AdminHome() {
             <ArrowIcon />
           </Link>
 
-          <Link to="/admin/list">
-            Администраторы
-            <ArrowIcon />
-          </Link>
+          {role.includes("SuperAdmin") && (
+            <Link to="/admin/list">
+              Администраторы
+              <ArrowIcon />
+            </Link>
+          )}
 
           <Link to={`/admin/requests`}>
             Заявки

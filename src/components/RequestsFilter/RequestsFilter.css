@@ -288,3 +288,9 @@
 .request-filters-reset {border:0;background:var(--paper);color:var(--navy);font-size:1.8vh;min-height:var(--admin-control-height);padding:0 2vw;border-radius:var(--admin-radius);cursor:pointer}
 .filter-select-dropdown {max-height:32vh}
 .filter-calendar {right:auto;left:calc(100% + 1vw);top:auto;bottom:0}
+.request-filters-popup{width:auto;min-inline-size:min(92vw,max(31vw,23rem));max-inline-size:92vw;max-block-size:94vh;overflow:auto}
+.filter-calendar{position:static;width:auto;padding:1.5vh 1vw;gap:1.5vh}
+.filter-calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.filter-calendar-day{width:100%;height:auto;aspect-ratio:1;min-width:0}
+.filter-calendar-day,.filter-calendar-weekday{font-size:var(--admin-body)}
+.filter-select-dropdown{max-height:24vh;overflow:auto}

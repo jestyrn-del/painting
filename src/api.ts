@@ -1,3 +1,4 @@
+import { recordFailure, clearFailures } from "./requestLog";
 import { useState, type FormEvent } from "react";
 
 const root = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/$/, "");
@@ -34,6 +35,7 @@ async function authenticate(path: string, body: object, previous?: string) {
 export const login = (email: string, password: string) =>
   authenticate("/auth/login", { email, password });
 export async function logout() {
+  clearFailures();
   const refreshToken = session()?.refreshToken;
   sessionStorage.removeItem(key);
   if (refreshToken)
@@ -77,7 +79,11 @@ export async function admin(
         sessionStorage.removeItem(key);
       }
     }
-    if (r.status !== 401 && r.status !== 403) return check(r);
+    if (r.status !== 401 && r.status !== 403) {
+      if (!r.ok && path.startsWith("/requests"))
+        recordFailure(path, method, r.status);
+      return check(r);
+    }
   }
   sessionStorage.removeItem(key);
   const card = location.pathname.match(/\/admin\/requests\/([0-9a-f-]{36})$/i);

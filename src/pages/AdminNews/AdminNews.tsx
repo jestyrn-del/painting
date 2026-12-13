@@ -3,82 +3,18 @@ import { Link, useNavigate } from "react-router-dom";
 
 import "./AdminNews.css";
 
-import ArrowDark from '../../../public/Assets/Common-Right-Arrow-Dark.svg';
-import Arrow from '../../../public/Assets/Common-Right-Arrow.svg';
-import AddDark from '../../../public/Assets/Common-Add-Dark.svg';
+import ArrowDark from "../../../public/Assets/Common-Right-Arrow-Dark.svg";
+import Arrow from "../../../public/Assets/Common-Right-Arrow.svg";
+import AddDark from "../../../public/Assets/Common-Add-Dark.svg";
 
+import { AdminHeader } from "../../components/AdminHeader/AdminHeader";
 
-import { AdminHeader } from '../../components/AdminHeader/AdminHeader';
-
-const ExampleCardImage = `${import.meta.env.BASE_URL}Assets/Solution-image-2.svg`;
-
-type NewsItem = {
-  id: number;
-  date: string;
-  category: string;
-  title: string;
-  description: string;
-  image?: string;
-};
-
-const initialNews: NewsItem[] = [
-  {
-    id: 1,
-    date: "01.01.2026",
-    image: ExampleCardImage,
-    category: "Технологии",
-    title: "Заголовок новости",
-    description: "Основной текст новости для отображения в карточке.",
-  },
-  {
-    id: 2,
-    date: "15.12.2025",
-    category: "Производство",
-    title: "Обновление производственных мощностей",
-    description: "Рассказываем о новых возможностях нашего производства.",
-  },
-  {
-    id: 3,
-    date: "10.12.2025",
-    category: "Компания",
-    title: "Новые проекты компании",
-    description: "Рассказываем о проектах и последних событиях компании.",
-  },
-  {
-    id: 4,
-    date: "05.12.2025",
-    category: "Технологии",
-    title: "Современные технологии окраски",
-    description: "Новые решения для качественной обработки изделий.",
-  },
-  {
-    id: 5,
-    date: "28.11.2025",
-    category: "Производство",
-    title: "Работа нашего производства",
-    description: "Подробнее о производственных процессах и оборудовании.",
-  },
-  {
-    id: 6,
-    date: "20.11.2025",
-    category: "Компания",
-    title: "Новости и события",
-    description: "Важные события и новости нашей компании.",
-  },
-  {
-    id: 7,
-    date: "12.11.2025",
-    category: "Технологии",
-    title: "Новые решения для заказчиков",
-    description: "Расширяем возможности и совершенствуем наши услуги.",
-  },
-];
-
+import { initialNews, type NewsItem } from "./news";
 function NewsCard({ item }: { item: NewsItem }) {
   return (
     <article className="admin-news-card">
       {item.image ? (
-        <img className="admin-news-card-image" src={item.image} alt=""/>
+        <img className="admin-news-card-image" src={item.image} alt="" />
       ) : (
         <div className="admin-news-card-image admin-news-card-placeholder">
           <span>V</span>
@@ -107,7 +43,7 @@ function NewsCard({ item }: { item: NewsItem }) {
 }
 
 export default function AdminNews() {
-  const [search] = useState("");
+  const [search, setSearch] = useState("");
   const navigate = useNavigate();
 
   const filteredNews = useMemo(() => {
@@ -116,24 +52,25 @@ export default function AdminNews() {
     if (!value) return initialNews;
 
     return initialNews.filter((item) =>
-      [
-        item.title,
-        item.description,
-        item.category,
-        item.date,
-      ]
-      .join(" ").toLowerCase().includes(value),
+      [item.title, item.description, item.category, item.date]
+        .join(" ")
+        .toLowerCase()
+        .includes(value),
     );
   }, [search]);
 
   return (
     <main className="admin-news-page">
-      <AdminHeader />
+      <AdminHeader onSearch={setSearch} />
 
       <div className="admin-news-shell">
         <section className="admin-news-content">
           <div className="admin-news-back">
-            <button type="button" className="admin-news-back-button" onClick={() => navigate(-1)}>
+            <button
+              type="button"
+              className="admin-news-back-button"
+              onClick={() => navigate(-1)}
+            >
               <img src={ArrowDark} alt="" />
               <span>Назад</span>
             </button>
@@ -148,7 +85,9 @@ export default function AdminNews() {
             </Link>
           </div>
 
-          <h2 className="admin-news-section-title">Все новости</h2>
+          <h2 className="admin-news-section-title">
+            {search ? "Результаты поиска" : "Все новости"}
+          </h2>
 
           {filteredNews.length > 0 ? (
             <div className="admin-news-grid">

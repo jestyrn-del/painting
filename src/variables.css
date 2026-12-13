@@ -22,12 +22,12 @@
     font-family: "Onest";
 
     /* Кабинет администратора */
-    --admin-page-padding: 4vh 6vh 10vh;
-    --admin-panel-gap: 4vh;
-    --admin-heading: 5.6vh;
-    --admin-body: 1.7vh;
-    --admin-caption: 1.5vh;
-    --admin-control-height: 5vh;
+    --admin-page-padding: 2vh var(--desk-x) 7vh;
+    --admin-panel-gap: clamp(1rem, 3vh, 3rem);
+    --admin-heading: clamp(1.6rem,min(3.125vw,5.4vh),4rem);
+    --admin-body: clamp(.875rem,min(1.094vw,1.95vh),1.5rem);
+    --admin-caption: clamp(.75rem,min(.938vw,1.65vh),1.25rem);
+    --admin-control-height: max(2.5rem,5vh);
     --admin-radius: 0.5vw;
     --admin-line: 0.052083vw;
     --admin-muted: #858585;

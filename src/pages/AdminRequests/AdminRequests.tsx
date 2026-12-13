@@ -259,6 +259,13 @@ export default function AdminRequests() {
 
             <div className="admin-requests-toolbar-actions">
               <button
+                type="button"
+                className="admin-requests-filter-button"
+                onClick={() => navigate("/admin/requests/errors")}
+              >
+                Журнал ошибок
+              </button>
+              <button
                 className="admin-requests-filter-button"
                 onClick={() => {
                   showArchive(!archive);

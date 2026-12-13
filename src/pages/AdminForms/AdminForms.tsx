@@ -13,7 +13,7 @@ type FormItem = {
   title: string;
 };
 
-const forms: FormItem[] = [
+export const forms: FormItem[] = [
   { id: "price", title: "Расчет стоимости" },
   { id: "price-popup", title: "Расчет стоимости попап" },
   { id: "callback", title: "Заказать звонок" },

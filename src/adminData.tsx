@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, Outlet, useOutletContext } from "react-router-dom";
 import { admin } from "./api";
-export function useAdminEmail() {
-  return useOutletContext<string>();
+export function useAccount() {
+  return useOutletContext<{ mail: string; role: string[] }>();
 }
 export type Item = {
   id: string;
@@ -96,7 +96,7 @@ export function AdminGate() {
         Нет доступа. <Link to="/admin-login">Сменить аккаунт</Link>
       </p>
     );
-  return <Outlet context={data.mail} />;
+  return <Outlet context={data} />;
 }
 
 export const manualStatuses = [

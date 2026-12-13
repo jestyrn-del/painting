@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { admin, logout } from "../../api";
-import { useAdminEmail } from "../../adminData";
+import { useAccount } from "../../adminData";
 import { useNavigate } from "react-router-dom";
 import { NavLink, Link } from "react-router-dom";
 
@@ -49,9 +49,16 @@ export function RequestCount({ value }: { value?: number }) {
     </span>
   );
 }
-export function AdminHeader({ newCount }: { newCount?: number }) {
-  const email = useAdminEmail();
+export function AdminHeader({
+  newCount,
+  onSearch,
+}: {
+  newCount?: number;
+  onSearch?: (value: string) => void;
+}) {
+  const { mail: email, role } = useAccount();
   const navigate = useNavigate();
+  const publish = useRef<HTMLDialogElement>(null);
   function signOut() {
     void logout();
     navigate("/admin-login", { replace: true });
@@ -70,7 +77,9 @@ export function AdminHeader({ newCount }: { newCount?: number }) {
         <nav className="admin-header-nav" aria-label="Разделы кабинета">
           <NavLink to="/admin/forms">Формы</NavLink>
           <NavLink to="/admin/news">Новостной поток</NavLink>
-          <NavLink to="/admin/list">Администраторы</NavLink>
+          {role.includes("SuperAdmin") && (
+            <NavLink to="/admin/list">Администраторы</NavLink>
+          )}
           <NavLink className="header-requests" to="/admin/requests">
             Заявки
             <RequestCount value={newCount} />
@@ -82,6 +91,7 @@ export function AdminHeader({ newCount }: { newCount?: number }) {
         className="admin-header-search"
         onSubmit={(e) => {
           e.preventDefault();
+          if (onSearch) return;
           navigate("/admin/requests", {
             state: {
               query: String(new FormData(e.currentTarget).get("q") || ""),
@@ -93,6 +103,7 @@ export function AdminHeader({ newCount }: { newCount?: number }) {
         <input
           type="search"
           name="q"
+          onChange={(e) => onSearch?.(e.target.value)}
           placeholder="Введите запрос для поиска"
           aria-label="Поиск"
         />
@@ -102,15 +113,49 @@ export function AdminHeader({ newCount }: { newCount?: number }) {
         <button
           type="button"
           className="admin-header-call-button"
-          onClick={signOut}
+          onClick={() => publish.current?.showModal()}
         >
-          выйти
+          опубликовать все изменения
         </button>
-
-        <Link to="/admin/me" className="admin-header-profile">
-          <img src={Profile} alt="" />
-          <span>{email}</span>
-        </Link>
+        <dialog
+          className="desk-dialog"
+          ref={publish}
+          aria-label="Публикация изменений"
+        >
+          <form method="dialog">
+            <button className="desk-btn" aria-label="Закрыть">
+              ×
+            </button>
+            <h3>Публикация изменений</h3>
+            <p>
+              Публикация новостей пока недоступна. Черновики остаются в этой
+              вкладке. Изменения заявок и адреса уведомлений сохраняются
+              отдельно.
+            </p>
+            <button className="desk-btn">Понятно</button>
+          </form>
+        </dialog>
+        <details
+          className="desk-menu"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") e.currentTarget.open = false;
+          }}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget))
+              e.currentTarget.open = false;
+          }}
+        >
+          <summary className="admin-header-profile">
+            <img src={Profile} alt="" />
+            <span>{email}</span>
+          </summary>
+          <div>
+            <Link to="/admin/me">Профиль</Link>
+            <button type="button" onClick={signOut}>
+              Выйти
+            </button>
+          </div>
+        </details>
       </div>
     </header>
   );

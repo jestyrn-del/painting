@@ -1,29 +1,44 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useAccount } from "../../adminData";
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import { initialNews } from "../AdminNews/news";
+import { Link, useParams } from "react-router-dom";
 import "./AdminNewsEdit.css";
 
 export default function AdminNewsEdit() {
-  const [image, setImage] = useState<File | null>(null);
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
+  const { id } = useParams();
+  const item = initialNews.find((n) => String(n.id) === id);
+  const [notice, setNotice] = useState("");
+  const draftKey = "news-draft:" + useAccount().mail + ":" + id;
+  const [draft] = useState(() =>
+    JSON.parse(sessionStorage.getItem(draftKey) || "null"),
+  );
+  const editor = useEditor({
+    shouldRerenderOnTransaction: true,
+    extensions: [StarterKit],
+    content: draft?.body ?? {
+      type: "doc",
+      content: [
+        {
+          type: "paragraph",
+          content: item ? [{ type: "text", text: item.description }] : [],
+        },
+      ],
+    },
+  });
 
-  const [imagePreview, setImagePreview] = useState("");
+  const [title, setTitle] = useState<string>(draft?.title ?? item?.title ?? "");
 
-  useEffect(() => {
-    if (!image) {
-      setImagePreview("");
-      return;
-    }
+  const [imagePreview, setImagePreview] = useState(item?.image);
+  useEffect(
+    () => () => {
+      if (imagePreview?.startsWith("blob:")) URL.revokeObjectURL(imagePreview);
+    },
+    [imagePreview],
+  );
 
-    const previewUrl = URL.createObjectURL(image);
-    setImagePreview(previewUrl);
-
-    return () => URL.revokeObjectURL(previewUrl);
-  }, [image]);
-
-  const handleImageChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
 
     if (!file) return;
@@ -34,25 +49,27 @@ export default function AdminNewsEdit() {
       return;
     }
 
-    setImage(file);
+    setImagePreview(URL.createObjectURL(file));
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!image || !title.trim() || !content.trim()) {
-      alert("Заполните все поля и добавьте изображение");
+    if (!editor || editor.isEmpty || !title.trim()) {
+      setNotice("Заполните заголовок и текст");
       return;
     }
-
-    // Пока данные остаются на фронтенде.
-    console.log({
-      image,
-      title: title.trim(),
-      content: content.trim(),
-    });
-
-    alert("Новость подготовлена. Отправка на сервер пока не подключена.");
+    try {
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({ title, body: editor.getJSON() }),
+      );
+      setNotice(
+        "Текст сохранён в этой вкладке. Обложка доступна только для просмотра.",
+      );
+    } catch {
+      setNotice("Не удалось сохранить черновик в браузере");
+    }
   };
 
   return (
@@ -63,7 +80,7 @@ export default function AdminNewsEdit() {
         </Link>
 
         <div className="admin-news-create-header-actions">
-          <Link to="/admin/home" className="admin-news-create-cancel">
+          <Link to="/admin/news" className="admin-news-create-cancel">
             Отмена
           </Link>
 
@@ -72,7 +89,7 @@ export default function AdminNewsEdit() {
             form="admin-news-create-form"
             className="admin-news-create-publish"
           >
-            Опубликовать
+            Сохранить черновик
           </button>
         </div>
       </header>
@@ -80,8 +97,11 @@ export default function AdminNewsEdit() {
       <section className="admin-news-create-section">
         <div className="admin-news-create-heading">
           <span>Кабинет администратора / Новости</span>
-          <h1>Новая новость</h1>
-          <p>Заполните информацию для публикации новости на сайте.</p>
+          <h1>{item ? "Редактирование новости" : "Новая новость"}</h1>
+          <p>
+            Черновик текста хранится в этой вкладке. Публикация на сайт не
+            подключена.
+          </p>
         </div>
 
         <form
@@ -90,11 +110,7 @@ export default function AdminNewsEdit() {
           onSubmit={handleSubmit}
         >
           <label className="admin-news-image-upload">
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageChange}
-            />
+            <input type="file" accept="image/*" onChange={handleImageChange} />
 
             {imagePreview ? (
               <div className="admin-news-image-preview">
@@ -157,13 +173,39 @@ export default function AdminNewsEdit() {
             required
           />
 
-          <textarea
-            className="admin-news-content-input"
-            placeholder="Основной текст"
-            value={content}
-            onChange={(event) => setContent(event.target.value)}
-            required
-          />
+          <div
+            className="news-format"
+            role="toolbar"
+            aria-label="Форматирование"
+          >
+            {(
+              ["bold", "italic", "underline", "strike", "bulletList"] as const
+            ).map((mark, i) => (
+              <button
+                key={mark}
+                type="button"
+                aria-pressed={editor?.isActive(mark)}
+                aria-label={
+                  [
+                    "Полужирный",
+                    "Курсив",
+                    "Подчёркнутый",
+                    "Зачёркнутый",
+                    "Список",
+                  ][i]
+                }
+                onClick={() => {
+                  const chain = editor?.chain().focus();
+                  if (mark === "bulletList") chain?.toggleBulletList().run();
+                  else chain?.toggleMark(mark).run();
+                }}
+              >
+                {["B", "I", "U", "S", "• ≡"][i]}
+              </button>
+            ))}
+          </div>
+          <EditorContent editor={editor} className="news-body" />
+          <small role="status">{notice}</small>
         </form>
       </section>
     </main>

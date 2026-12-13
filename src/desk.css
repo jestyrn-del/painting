@@ -1,0 +1,610 @@
+:root {
+  --desk-gap: clamp(0.8rem, 1.5625vw, 2.4vh);
+  --desk-x: max(3.125vw, 1rem);
+  --desk-h2: clamp(1.25rem, min(2.34vw, 4vh), 3rem);
+  --desk-h3: clamp(1rem, min(1.875vw, 3vh), 2rem);
+}
+.desk,
+#root
+  :is(
+    .admin-users,
+    .admin-news-page,
+    .admin-forms-page,
+    .admin-email-page,
+    .admin-requests,
+    .admin-request-details
+  ) {
+  min-height: 100vh;
+  padding: var(--admin-page-padding);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+  font-family: Onest, sans-serif;
+}
+.desk {
+  color: var(--navy);
+  font-size: var(--admin-body);
+}
+.desk :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.desk a {
+  color: inherit;
+  text-decoration: none;
+}
+.desk a:hover,
+.desk-note a {
+  text-decoration: underline;
+}
+.desk-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--admin-panel-gap);
+  margin-block-start: 5vh;
+}
+.desk-line,
+.desk-options,
+.desk-options label {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-gap);
+  flex-wrap: wrap;
+}
+.desk-line h1 {
+  flex: 1 1 16ch;
+}
+.desk h1,
+#root
+  :is(
+    .admin-forms-heading,
+    .admin-users-heading,
+    .admin-news-title-row,
+    .admin-email-title-row
+  )
+  h1 {
+  font-size: var(--admin-heading);
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: var(--ink);
+  font-weight: 600;
+}
+.desk h2,
+#root .admin-forms-section h2 {
+  font-size: var(--desk-h2);
+  text-transform: uppercase;
+}
+.desk h3,
+#root .admin-forms-card span {
+  font-size: var(--desk-h3);
+  font-weight: 600;
+}
+.desk-options label {
+  gap: 0.65em;
+  cursor: pointer;
+}
+.desk-options input {
+  accent-color: var(--orange);
+  inline-size: 1.15em;
+  block-size: 1.15em;
+}
+.desk-note {
+  font-size: var(--admin-body);
+  color: #516178;
+  margin-block: 1.4vh;
+}
+.desk-btn {
+  font:
+    600 var(--admin-caption) Onest,
+    sans-serif;
+  padding: 0.85em 1.15em;
+  cursor: pointer;
+  border: none;
+  border-radius: var(--admin-radius);
+  background: white;
+  color: var(--navy);
+}
+.desk-btn.accent {
+  background: var(--orange);
+}
+.desk-btn:hover {
+  background: var(--orange-hover);
+}
+.desk-danger {
+  color: #d30000;
+}
+.desk-dialog {
+  margin: auto;
+  border: 0;
+  border-radius: 1vw;
+  max-inline-size: min(90vw, 48ch);
+  padding: 4vh var(--desk-x);
+}
+.desk-dialog::backdrop {
+  background: #0e213b55;
+}
+.desk-dialog form {
+  display: grid;
+  text-align: center;
+  gap: 2vh;
+}
+.desk-dialog button {
+  justify-self: center;
+  background: var(--paper);
+}
+.desk-dialog button:first-child {
+  justify-self: end;
+  border-radius: 50%;
+  padding: 0.4em 0.7em;
+}
+.desk-scroll {
+  overflow: auto;
+}
+.desk-log {
+  border-collapse: collapse;
+  inline-size: 100%;
+  min-inline-size: 48rem;
+  background: white;
+  text-align: left;
+}
+.desk-log :is(th, td) {
+  padding: 1.35vh 1vw;
+  border: thin solid var(--paper);
+  vertical-align: top;
+}
+.desk-log td {
+  font-size: var(--admin-caption);
+}
+#root
+  :is(
+    .admin-header,
+    .admin-header-left,
+    .admin-header-actions,
+    .admin-header-nav,
+    .admin-forms-heading,
+    .admin-forms-service-row,
+    .admin-news-title-row,
+    .admin-users-heading,
+    .admin-user-name-row,
+    .admin-email-title-row,
+    .admin-email-form,
+    .admin-requests-toolbar,
+    .admin-requests-toolbar-actions,
+    .request-details-top,
+    .request-navigation,
+    .admin-hero-buttons,
+    .admin-news-create-header,
+    .admin-news-create-header-actions
+  ) {
+  flex-wrap: wrap;
+  gap: var(--desk-gap);
+  height: auto;
+  min-width: 0;
+  align-items: center;
+}
+#root .admin-header-left {
+  flex: 0 1 auto;
+  width: auto;
+}
+#root .admin-header-nav {
+  padding: 0.75em 1.4em;
+  column-gap: 2vw;
+  row-gap: 1vh;
+  min-height: var(--admin-control-height);
+  font-size: var(--admin-caption);
+}
+#root .admin-header-nav a {
+  font-size: inherit;
+  line-height: 1.35;
+}
+#root .admin-header-nav a.active {
+  font-weight: 600;
+}
+#root .admin-header-search {
+  flex: 1 1 15em;
+  min-width: 0;
+  padding: 0.65em 1em;
+  font-size: var(--admin-caption);
+  height: auto;
+  min-height: var(--admin-control-height);
+}
+#root .admin-header-search input {
+  font-size: inherit;
+}
+#root .admin-header-actions {
+  max-width: 100%;
+}
+#root .admin-header-profile {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.75em 1em;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#root .admin-header-profile span {
+  max-width: none;
+  min-width: 0;
+}
+#root .request-count {
+  font-size: max(0.82em, 0.625rem);
+  min-width: 1.7em;
+  height: auto;
+  line-height: 1.7;
+  padding-inline: 0.35em;
+  border-radius: 2em;
+}
+#root
+  :is(
+    .admin-header-call-button,
+    .admin-forms-primary-button,
+    .admin-forms-service-button,
+    .admin-news-create-button,
+    .admin-users-add-button,
+    .admin-email-save,
+    .admin-email-cancel,
+    .admin-email-call-button,
+    .request-send-button,
+    .request-delete-button,
+    .admin-button
+  ) {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  padding: 0.85em 1.2em;
+  line-height: 1.25;
+  font-size: var(--admin-caption);
+  white-space: normal;
+  flex-shrink: 1;
+}
+#root .admin-users-content {
+  width: auto;
+  margin: 4vh 0;
+}
+#root :is(.admin-users-grid, .admin-news-grid, .admin-forms-grid) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--desk-gap);
+}
+#root .admin-forms-card {
+  height: auto;
+  padding: 2vh 1.5vw;
+}
+#root .admin-forms-card img {
+  inline-size: 1.6em;
+}
+#root .admin-user-info :is(h2, p) {
+  white-space: normal;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+#root .admin-users-modal {
+  border: none;
+  border-radius: var(--admin-radius);
+  max-height: 90vh;
+  overflow: auto;
+}
+#root .admin-email-field {
+  flex: 1 1 28ch;
+  width: auto;
+  min-width: 0;
+}
+#root .admin-email-back {
+  width: fit-content;
+}
+#root .admin-requests-table-wrap {
+  overflow: auto;
+  height: auto;
+  max-height: 70vh;
+}
+#root .admin-requests-table {
+  min-width: 65rem;
+}
+#root .admin-requests-table-wrap::-webkit-scrollbar {
+  height: 0.45rem;
+}
+#root .admin-requests-filter-button {
+  font-size: var(--admin-body);
+}
+#root .request-details-content {
+  margin-top: 5vh;
+}
+#root .request-editor-toolbar {
+  height: auto;
+  flex-wrap: wrap;
+  padding: 1vh 1vw;
+}
+#root .request-info-row p {
+  overflow-wrap: anywhere;
+}
+#root .admin-page,
+#root .admin-hero {
+  height: auto;
+  min-height: 100vh;
+}
+#root .admin-hero {
+  padding: 18vh var(--desk-x) 5vh;
+}
+#root .admin-hero-content {
+  gap: var(--desk-gap);
+  flex-wrap: wrap;
+}
+#root .admin-hero-copy {
+  width: auto;
+  max-inline-size: 54ch;
+}
+#root .admin-hero-copy h1,
+#root .admin-login-title,
+#root .admin-start-label {
+  font-size: var(--admin-heading);
+}
+#root .admin-hero-copy p,
+#root .admin-hero-note {
+  width: auto;
+  max-inline-size: 43ch;
+  font-size: var(--admin-body);
+}
+#root .admin-hero-note {
+  max-inline-size: 24ch;
+}
+#root :is(.admin-start-label, .admin-quick-links) {
+  position: relative;
+  inset: auto;
+}
+#root .admin-start-label {
+  margin-block: 14vh 2vh;
+}
+#root .admin-login-panel {
+  height: auto;
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+}
+#root .admin-login-content {
+  margin: 0;
+  padding: 12vh var(--desk-x) 5vh;
+  width: auto;
+}
+#root .admin-login-form {
+  width: auto;
+  max-inline-size: 46ch;
+}
+#root .admin-login-field input {
+  padding: 0.85em 1em;
+  height: auto;
+  font-size: var(--admin-body);
+}
+#root .admin-login-password input {
+  padding-inline-end: 4em;
+}
+@media (max-width: 64rem), (max-aspect-ratio: 5/4) {
+  #root :is(.admin-users-grid, .admin-news-grid, .admin-forms-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #root .admin-header-left {
+    flex-basis: 100%;
+  }
+  #root .admin-header-nav {
+    flex: 1;
+  }
+}
+@media (max-width: 44rem) {
+  #root :is(.admin-users-grid, .admin-news-grid, .admin-forms-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #root .admin-login-panel {
+    padding: 0;
+    flex: 1 0 100%;
+  }
+  #root .admin-login-page-bgr {
+    display: none;
+  }
+  #root .admin-hero-copy h1,
+  #root .admin-login-title {
+    font-size: min(7vw, var(--admin-heading));
+  }
+  #root .admin-news-create-button span {
+    display: inline;
+  }
+}
+/* Avoid interpolating column widths during viewport changes. */
+:where(.desk, [class^="admin-"]) * {
+  transition-property: color, background-color, box-shadow, opacity, transform;
+}
+#root .request-details-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#root .request-response {
+  width: auto;
+}
+#root .request-info-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 1em;
+  font-size: var(--admin-body);
+}
+#root .request-navigation-next,
+#root .admin-email-cancel {
+  background: white;
+}
+#root .admin-hero-copy,
+#root .admin-login-panel {
+  min-width: 0;
+}
+#root .admin-header-nav {
+  max-width: 100%;
+  min-width: 0;
+}
+#root .admin-news-create-button {
+  flex: 0 1 auto;
+}
+#root .admin-login-panel {
+  flex: 0 0 52%;
+}
+#root .admin-login-page-bgr {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#root :is(.admin-hero-copy h1, .admin-login-title) {
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+#root .admin-header-nav a {
+  white-space: normal;
+}
+#root .admin-users-content .admin-user-info {
+  font-size: var(--admin-body);
+}
+#root .admin-requests-table :is(td, th, .request-form-name),
+#root .admin-requests-empty {
+  font-size: var(--admin-caption);
+}
+#root .admin-requests-search-panel input {
+  font-size: var(--admin-body);
+  width: auto;
+  flex: 1;
+  min-width: 0;
+}
+@media (max-aspect-ratio: 1/1), (max-width: 48rem) {
+  #root .request-details-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #root .admin-login-panel {
+    flex-basis: 100%;
+  }
+  #root .admin-hero-note {
+    display: none;
+  }
+  #root .admin-hero-copy {
+    background: #ffffffec;
+    padding: 2vh 3vw;
+    border-radius: var(--admin-radius);
+  }
+  #root .admin-hero-copy h1,
+  #root .admin-login-title {
+    font-size: min(7vw, var(--admin-heading));
+  }
+  #root .admin-start-label {
+    margin-block-start: 5vh;
+  }
+  #root .admin-header-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 1em;
+  }
+  #root .admin-home-header-actions {
+    min-width: 0;
+  }
+  #root .admin-quick-links {
+    gap: 1vh;
+  }
+  #root .admin-quick-links a {
+    font-size: var(--admin-body);
+  }
+}
+.desk-menu {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+.desk-menu summary {
+  cursor: pointer;
+  list-style: none;
+}
+.desk-menu summary::-webkit-details-marker {
+  display: none;
+}
+.desk-menu > div {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 0.6em);
+  display: grid;
+  background: white;
+  box-shadow: 0 0.2em 1em #0002;
+  border-radius: var(--admin-radius);
+  font-size: var(--admin-body);
+  min-width: 100%;
+  padding: 0.4em;
+}
+.desk-menu :is(button, a) {
+  padding: 0.75em 1.4em;
+  background: none;
+  border: 0;
+  text-align: start;
+}
+.desk-menu button {
+  color: #cf1717;
+}
+.desk-menu :is(button, a):hover {
+  background: var(--paper);
+}
+.desk-dialog {
+  font-size: var(--admin-body);
+  color: var(--navy);
+}
+#root
+  :is(
+    .admin-users,
+    .admin-news-page,
+    .admin-forms-page,
+    .admin-email-page,
+    .admin-requests,
+    .admin-request-details
+  ) {
+  font-size: var(--admin-body);
+}
+#root .admin-header-profile {
+  border-radius: var(--admin-radius);
+}
+#root .admin-header-search {
+  flex-basis: 11em;
+}
+#root .admin-header-actions {
+  justify-content: flex-end;
+}
+#root .admin-forms-service-row {
+  flex-wrap: wrap;
+}
+#root .admin-email-page input {
+  background: white;
+}
+#root .admin-news-create input {
+  min-width: 0;
+}
+#root .admin-news-card-content {
+  min-height: 0;
+  gap: 2vh;
+}
+#root .admin-news-card-image {
+  height: auto;
+  aspect-ratio: 1.35;
+  object-fit: cover;
+}
+@media (max-width: 44rem) {
+  #root .admin-header-actions {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+  #root .admin-hero-note {
+    display: block;
+    background: white;
+    padding: 1em;
+    border-radius: var(--admin-radius);
+  }
+  #root .admin-hero-note p {
+    display: none;
+  }
+  #root .admin-quick-links,
+  #root .admin-start-label {
+    background: #0e213be6;
+    padding: 1rem;
+    margin-block-end: 0;
+  }
+  #root .admin-login-title,
+  #root .admin-hero-copy h1 {
+    font-size: 6.4vw;
+  }
+}
