@@ -26,11 +26,7 @@ export default function AdminHome() {
 
   return (
     <main className="admin-page">
-      <img
-        className="admin-page-background"
-        src={Background}
-        alt="background"
-      />
+      <img className="admin-page-background" src={Background} alt="background"/>
 
       <header className="admin-home-header">
         <Link to="/admin/home" className="admin-logo" aria-label="Главная">
@@ -52,10 +48,7 @@ export default function AdminHome() {
 
             {isProfileMenuOpen && (
               <div className="admin-profile-dropdown">
-                <Link
-                  to="/admin/me"
-                  onClick={() => setIsProfileMenuOpen(false)}
-                >
+                <Link to="/admin/me" onClick={() => setIsProfileMenuOpen(false)}>
                   Профиль
                 </Link>
 
