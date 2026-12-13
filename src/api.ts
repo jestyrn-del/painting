@@ -79,6 +79,10 @@ export async function admin(
         sessionStorage.removeItem(key);
       }
     }
+    if (r.status === 403 && path.startsWith("/users")) {
+      location.replace(import.meta.env.BASE_URL + "admin/home");
+      throw new Error("Нет доступа к управлению администраторами");
+    }
     if (r.status !== 401 && r.status !== 403) {
       if (!r.ok && path.startsWith("/requests"))
         recordFailure(path, method, r.status);

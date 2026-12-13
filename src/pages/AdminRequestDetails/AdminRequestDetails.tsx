@@ -88,6 +88,7 @@ function Card({
       await changeStatus(item.id, codes[saved], status);
       window.dispatchEvent(new Event("requests-changed"));
       setSaved(status);
+      if (status === "Завершено") reload();
     });
   const handleSend = () =>
     run(async () => {
@@ -262,18 +263,20 @@ function Card({
                 className="request-navigation-next attachment"
                 onClick={() => download(f.id, f.fileName)}
               >
-                ↓ {f.fileName}
+                {f.fileName}
               </button>
             ))}
             {error && <p role="alert">{error}</p>}
-            <button
-              disabled={busy || item.status === "Sending"}
-              className="request-delete-button"
-              type="button"
-              onClick={() => setDialog(true)}
-            >
-              {item.archivedAt ? "Восстановить заявку" : "Удалить заявку"}
-            </button>
+            {!item.reply && (
+              <button
+                disabled={busy || item.status === "Sending"}
+                className="request-delete-button"
+                type="button"
+                onClick={() => setDialog(true)}
+              >
+                {item.archivedAt ? "Восстановить заявку" : "Удалить заявку"}
+              </button>
+            )}
           </section>
 
           {/* Правая колонка */}

@@ -7,7 +7,7 @@ import Arrow from '../../../public/Assets/Common-Right-Arrow-Dark.svg';
 
 import DocumentAttached from '../../../public/Assets/document-attachment.svg';
 import CloseButton from '../../../public/Assets/Common-Close-Dark.svg';
-import AddButton from '../../../public/Assets/Common-Add.svg';
+
 
 import Close from '../../../public/Assets/Common-Close.svg';
 
@@ -257,7 +257,7 @@ function ContactsInput({
                 </div>
 
                 <label className="contact-file-add">
-                  <img src={AddButton} alt="Добавить файл" />
+                  Добавить файл
                   <input type="file" accept=".dwg,.pdf,.jpg,.jpeg,.png" multiple onChange={handleFilesChange}/>
                 </label>
               </>

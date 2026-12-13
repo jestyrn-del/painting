@@ -5,7 +5,6 @@ import { Link } from "react-router-dom";
 import "./AdminNews.css";
 
 import Arrow from "../../../public/Assets/Common-Right-Arrow.svg";
-import AddDark from "../../../public/Assets/Common-Add-Dark.svg";
 
 import { AdminHeader } from "../../components/AdminHeader/AdminHeader";
 
@@ -67,7 +66,6 @@ export default function AdminNews() {
             <h1>Новостной поток</h1>
 
             <Link className="admin-news-create-button" to="/admin/news/create">
-              <img src={AddDark} alt="add" />
               <span>добавить новость</span>
             </Link>
           </div>

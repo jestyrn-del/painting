@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { Back } from "../../../components/DeskControls";
 import { admin } from "../../../api";
 import { useData } from "../../../adminData";
@@ -62,10 +63,8 @@ function Settings({ initial }: { initial: string }) {
     setStep("confirmation");
   };
 
-  const handleCancel = () => {
-    setEmail(savedEmail);
-    setMessage("");
-  };
+  const navigate = useNavigate();
+  const handleCancel = () => navigate("/admin/forms");
 
   const handleEdit = () => {
     setStep("input");
@@ -82,11 +81,12 @@ function Settings({ initial }: { initial: string }) {
           <div className="admin-email-title-row">
             <h1>СЕРВИС EMAIL</h1>
 
-            {step === "input" && (
+            {step === "confirmation" && (
               <button
                 className="admin-email-call-button"
-                form="recipient"
-                type="submit"
+                disabled={busy}
+                onClick={save}
+                type="button"
               >
                 сохранить изменения
               </button>
@@ -149,13 +149,6 @@ function Settings({ initial }: { initial: string }) {
                 Подтвердите отправку уведомлений о новых заявках на{" "}
                 <strong>{email}</strong>.
               </p>
-              <button
-                className="admin-email-save"
-                disabled={busy}
-                onClick={save}
-              >
-                Сохранить изменения
-              </button>
               {message && (
                 <p role="alert" className="admin-email-message error">
                   {message}

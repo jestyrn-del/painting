@@ -2,7 +2,7 @@ import { EditorTools } from "../../components/EditorTools";
 import TextAlign from "@tiptap/extension-text-align";
 import picture from "../../assets/AdminImage.svg";
 import arrow from "../../assets/AdminArrow.svg";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useAccount } from "../../adminData";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -23,7 +23,7 @@ export default function AdminNewsEdit() {
     shouldRerenderOnTransaction: true,
     onFocus: () => setFormat(true),
     extensions: [
-      StarterKit,
+      StarterKit.configure({ link: { openOnClick: false } }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
     ],
     content: draft?.body ?? {
@@ -39,6 +39,7 @@ export default function AdminNewsEdit() {
 
   const [title, setTitle] = useState<string>(draft?.title ?? item?.title ?? "");
 
+  const upload = useRef<HTMLInputElement>(null);
   const [imagePreview, setImagePreview] = useState(item?.image);
   useEffect(
     () => () => {
@@ -59,6 +60,7 @@ export default function AdminNewsEdit() {
     }
 
     setImagePreview(URL.createObjectURL(file));
+    event.target.value = "";
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -116,16 +118,34 @@ export default function AdminNewsEdit() {
           className="admin-news-create-form"
           onSubmit={handleSubmit}
         >
-          {" "}
-          <label className="admin-news-image-upload">
-            <input type="file" accept="image/*" onChange={handleImageChange} />
+          <div className="admin-news-image-upload">
+            <input
+              ref={upload}
+              aria-label="Загрузить изображение"
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+            />
             {imagePreview ? (
               <div className="admin-news-image-preview">
                 <img src={imagePreview} alt="Обложка новости" />
 
-                <span className="admin-news-image-change">
-                  Изменить изображение
-                </span>
+                <div className="cover-actions">
+                  <button
+                    type="button"
+                    className="desk-btn accent"
+                    onClick={() => upload.current?.click()}
+                  >
+                    изменить изображение
+                  </button>
+                  <button
+                    type="button"
+                    className="desk-btn"
+                    onClick={() => setImagePreview(undefined)}
+                  >
+                    удалить
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="admin-news-image-empty">
@@ -134,8 +154,8 @@ export default function AdminNewsEdit() {
                   загрузить файл <img src={arrow} alt="" />
                 </span>
               </div>
-            )}{" "}
-          </label>
+            )}
+          </div>
           <input
             className="admin-news-title-input"
             type="text"

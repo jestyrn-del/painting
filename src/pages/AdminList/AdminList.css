@@ -52,11 +52,11 @@
   justify-self: center;
   inline-size: min(100%, max(46vw, 32rem));
 }
-.invite-panel label:first-child {
+.invite-panel label {
   display: grid;
   gap: 0.35em;
 }
-.invite-panel input[type="email"] {
+.invite-panel input {
   min-width: 0;
   background: var(--paper);
   border: none;
@@ -82,4 +82,9 @@
 }
 .admin-users small {
   color: #586779;
+}
+
+.admin-users-grid article > img,
+.invite-panel > img {
+  width: 1.65em;
 }

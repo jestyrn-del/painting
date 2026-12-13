@@ -74,12 +74,25 @@
   height: 100%;
   object-fit: cover;
 }
-.admin-news-image-change {
+.cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1em;
   position: absolute;
-  bottom: 1em;
-  right: 1em;
-  padding: 0.6em 1em;
-  background: white;
+  inset: auto 1em 1em;
+  justify-content: flex-end;
+  z-index: 2;
+  pointer-events: none;
+}
+.cover-actions button {
+  pointer-events: auto;
+}
+#root .cover-actions button:not(.accent) {
+  background: var(--navy);
+  color: white;
+}
+.admin-news-image-upload:has(.cover-actions) input {
+  display: none;
 }
 .admin-news-title-input {
   border: 0;

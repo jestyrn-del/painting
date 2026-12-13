@@ -1,3 +1,4 @@
+import chief from "../../assets/Chief.svg";
 import { Publish } from "../DeskControls";
 import { useEffect, useState } from "react";
 import { admin, logout } from "../../api";
@@ -123,7 +124,7 @@ export function AdminHeader({
           }}
         >
           <summary className="admin-header-profile">
-            <img src={Profile} alt="" />
+            <img src={role.includes("SuperAdmin") ? chief : Profile} alt="" />
             <span>{email}</span>
           </summary>
           <div>

@@ -1,3 +1,4 @@
+import Chief from "../../assets/Chief.svg?react";
 import { Close } from "../../components/DeskControls";
 import pen from "../../assets/AdminEdit.svg";
 import eye from "../../../public/Assets/Common-ShowPass-YEA.svg";
@@ -50,9 +51,9 @@ export default function AdminMe() {
   const count = Object.keys(sessionStorage).filter((key) =>
     key.startsWith("news-draft:" + mail + ":"),
   ).length;
-  const main =
-    role.includes("SuperAdmin") &&
-    (sessionStorage.getItem("chief-draft:" + mail) ?? mail) === mail;
+  const main = role.includes("SuperAdmin");
+  const Icon = main ? Chief : Profile;
+  const title = main ? "Главный администратор" : "Администратор";
   const navigate = useNavigate();
   const [editing, edit] = useState(false);
   const [message, setMessage] = useState("");
@@ -81,10 +82,11 @@ export default function AdminMe() {
         </div>
         <div className="me-grid">
           <article>
-            <Profile />
-            {main && <span className="chief-tag">главный</span>}
+            <Icon />
+
             <div>
-              <h3>{main ? "Главный администратор" : "Администратор"}</h3>
+              <h3>{title}</h3>
+              {main && <span className="chief-tag">главный</span>}
               <p>{mail}</p>
               <p>•••••••••••</p>
               {main && <p>может управлять администраторами</p>}
@@ -106,7 +108,7 @@ export default function AdminMe() {
           </article>
           {editing && (
             <article>
-              <Profile />
+              <Icon />
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -119,7 +121,7 @@ export default function AdminMe() {
                   e.currentTarget.reset();
                 }}
               >
-                <h3>Администратор</h3>
+                <h3>{title}</h3>
                 <label>
                   Имя
                   <input defaultValue={mail.split("@")[0]} />
@@ -147,9 +149,9 @@ export default function AdminMe() {
           <Close />
           <h3 className="desk-danger">Удалить аккаунт?</h3>
           <p>
-            Это действие нельзя отменить.
-            <br />
-            Убедитесь, что в системе остался главный администратор
+            {main
+              ? "Перед удалением аккаунта передайте права главного администратора другому сотруднику."
+              : "После удаления аккаунта вы потеряете доступ к кабинету. Для удаления обратитесь к главному администратору."}
           </p>
           <div className="delete-actions">
             <button
@@ -157,7 +159,7 @@ export default function AdminMe() {
               title="Удаление не подключено"
               className="desk-btn desk-danger"
             >
-              удалить аккаунт
+              Удалить
             </button>
             <button className="desk-btn">назад</button>
           </div>

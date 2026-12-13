@@ -5,9 +5,50 @@ import AlignCenterIco from "../../public/Assets/Common-AlignCenter.svg";
 import AlignLeftIco from "../../public/Assets/Common-AlignLeft.svg";
 import AlignRightIco from "../../public/Assets/Common-AlignRight.svg";
 
+// Replace text nodes in reverse order to keep positions and inline marks intact.
+function changeCase(editor: Editor, initials: boolean) {
+  const { state, view } = editor;
+  const { from, to } = state.selection;
+  if (from === to) return;
+  const changes: { start: number; end: number; text: string }[] = [];
+  let word = false;
+  state.doc.nodesBetween(from, to, (node, pos) => {
+    if (!node.isText) {
+      word = false;
+      return;
+    }
+    const start = Math.max(pos, from),
+      end = Math.min(pos + node.nodeSize, to);
+    const part = node.text!.slice(start - pos, end - pos);
+    let text = "";
+    for (const ch of part) {
+      const letter = /[\p{L}\p{N}\p{M}]/u.test(ch);
+      text += !initials || (letter && !word) ? ch.toLocaleUpperCase("ru") : ch;
+      word = letter;
+    }
+    if (text !== part) changes.push({ start, end, text });
+  });
+  const tr = state.tr;
+  for (const { start, end, text } of changes.reverse()) {
+    tr.replaceWith(
+      start,
+      end,
+      state.schema.text(text, state.doc.nodeAt(start)?.marks),
+    );
+  }
+  view.dispatch(tr.setSelection(state.selection.map(tr.doc, tr.mapping)));
+  view.focus();
+}
+
 export function EditorTools({ editor }: { editor: Editor | null }) {
   return (
-    <div className="request-editor-toolbar">
+    <div
+      className="request-editor-toolbar"
+      onMouseDown={(e) => e.preventDefault()}
+      onClickCapture={(e) => {
+        if (!editor || editor.state.selection.empty) e.stopPropagation();
+      }}
+    >
       <button
         type="button"
         className={editor?.isActive("bold") ? "active" : ""}
@@ -19,22 +60,18 @@ export function EditorTools({ editor }: { editor: Editor | null }) {
 
       <button
         type="button"
-        title="Увеличить размер"
-        onClick={() =>
-          editor?.chain().focus().toggleHeading({ level: 2 }).run()
-        }
+        title="Все буквы прописные"
+        onClick={() => editor && changeCase(editor, false)}
       >
         AA
       </button>
-
       <button
         type="button"
-        title="Обычный текст"
-        onClick={() => editor?.chain().focus().setParagraph().run()}
+        title="Каждое слово с прописной"
+        onClick={() => editor && changeCase(editor, true)}
       >
         Aa
       </button>
-
       <button
         type="button"
         className={editor?.isActive("italic") ? "active" : ""}
@@ -77,16 +114,15 @@ export function EditorTools({ editor }: { editor: Editor | null }) {
           if (url === null) return;
 
           if (url.trim() === "") {
-            editor.chain().focus().extendMarkRange("link").unsetLink().run();
+            editor.chain().focus().unsetLink().run();
             return;
           }
 
-          editor
-            .chain()
-            .focus()
-            .extendMarkRange("link")
-            .setLink({ href: url.trim() })
-            .run();
+          const href = /^(https?:\/\/|mailto:)/i.test(url.trim())
+            ? url.trim()
+            : "https://" + url.trim();
+          if (!URL.canParse(href)) return;
+          editor.chain().focus().setLink({ href }).run();
         }}
       >
         <img src={LinkIco} alt="" />

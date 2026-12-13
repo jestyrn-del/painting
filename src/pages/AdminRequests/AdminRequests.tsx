@@ -50,7 +50,7 @@ export default function AdminRequests() {
     setContextMenu(null);
     try {
       await action();
-      if (archive) window.dispatchEvent(new Event("requests-changed"));
+      window.dispatchEvent(new Event("requests-changed"));
       reload();
     } catch (e) {
       setError((e as Error).message);
@@ -454,14 +454,20 @@ export default function AdminRequests() {
               Открыть в новой вкладке
             </button>
 
-            <button
-              type="button"
-              role="menuitem"
-              className="request-context-menu-item request-context-menu-delete"
-              onClick={() => deleteRequest(contextMenu.requestId)}
-            >
-              {archive ? "Восстановить" : "Удалить"}
-            </button>
+            {!data?.some(
+              (r) =>
+                r.id === contextMenu.requestId &&
+                ["Called", "Answered"].includes(r.status),
+            ) && (
+              <button
+                type="button"
+                role="menuitem"
+                className="request-context-menu-item request-context-menu-delete"
+                onClick={() => deleteRequest(contextMenu.requestId)}
+              >
+                {archive ? "Восстановить" : "Удалить"}
+              </button>
+            )}
           </div>,
           document.body,
         )}

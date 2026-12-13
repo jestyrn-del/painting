@@ -86,9 +86,13 @@ export function useData<T>(path: string) {
 }
 
 export function AdminGate() {
-  const { data, pending } = useData<{ mail: string; role: string[] }>(
+  const { data, pending, reload } = useData<{ mail: string; role: string[] }>(
     "/auth/me",
   );
+  useEffect(() => {
+    window.addEventListener("focus", reload);
+    return () => window.removeEventListener("focus", reload);
+  }, [reload]);
   if (!data) return <main className="admin-requests">{pending}</main>;
   if (!data.role.some((r) => r === "Admin" || r === "SuperAdmin"))
     return (

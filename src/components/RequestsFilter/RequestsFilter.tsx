@@ -101,8 +101,10 @@ function CustomSelect({
 
 function Calendar({
   value,
+  onDismiss,
   onSelect,
 }: {
+  onDismiss: () => void;
   value: string;
   onSelect: (value: string) => void;
 }) {
@@ -151,7 +153,7 @@ function Calendar({
 
     let nextDay = 1;
 
-    while (result.length < 35 || result.length % 7 !== 0) {
+    while (result.length < 42) {
       result.push({
         date: nextDay,
         currentMonth: false,
@@ -169,59 +171,82 @@ function Calendar({
   };
 
   return (
-    <div className="filter-calendar">
-      <div className="filter-calendar-header">
-        <span className="filter-calendar-month">
-          {monthNames[month]} {year}
-        </span>
-
-        <div className="filter-calendar-arrows">
-          <button
-            type="button"
-            className="filter-calendar-arrow previous"
-            onClick={() => changeMonth(-1)}
-            aria-label="Предыдущий месяц"
-          >
-            <img src={DownArrow} alt="" />
-          </button>
-          <button
-            type="button"
-            className="filter-calendar-arrow next"
-            onClick={() => changeMonth(1)}
-            aria-label="Следующий месяц"
-          >
-            <img src={DownArrow} alt="" />
-          </button>
-        </div>
-      </div>
-
-      <div className="filter-calendar-grid">
-        {weekdays.map((day) => (
-          <span className="filter-calendar-weekday" key={day}>
-            {day}
+    <div
+      className="calendar-overlay"
+      onClick={(e) => {
+        e.stopPropagation();
+        onDismiss();
+      }}
+    >
+      <div
+        className="filter-calendar"
+        role="dialog"
+        aria-label="Выбор даты"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="filter-calendar-header">
+          <span className="filter-calendar-month">
+            {monthNames[month]} {year}
           </span>
-        ))}
 
-        {days.map((day, index) => {
-          const isSelected = value === day.value;
-
-          return (
+          <div className="filter-calendar-arrows">
             <button
               type="button"
-              key={`${day.value}-${index}`}
-              className={[
-                "filter-calendar-day",
-                !day.currentMonth ? "is-outside" : "",
-                isSelected ? "is-selected" : "",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              onClick={() => onSelect(day.value)}
+              className="filter-calendar-arrow previous"
+              onClick={() => changeMonth(-1)}
+              aria-label="Предыдущий месяц"
             >
-              {day.date}
+              <img src={DownArrow} alt="" />
             </button>
-          );
-        })}
+            <button
+              type="button"
+              className="filter-calendar-arrow next"
+              onClick={() => changeMonth(1)}
+              aria-label="Следующий месяц"
+            >
+              <img src={DownArrow} alt="" />
+            </button>
+          </div>
+        </div>
+
+        <div className="filter-calendar-grid">
+          {weekdays.map((day) => (
+            <span className="filter-calendar-weekday" key={day}>
+              {day}
+            </span>
+          ))}
+
+          {days.map((day, index) => {
+            const isSelected = value === day.value;
+
+            return (
+              <button
+                type="button"
+                aria-label={day.value}
+                aria-pressed={isSelected}
+                key={`${day.value}-${index}`}
+                className={[
+                  "filter-calendar-day",
+                  !day.currentMonth ? "is-outside" : "",
+                  isSelected ? "is-selected" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                onClick={() => onSelect(day.value)}
+              >
+                {day.date}
+              </button>
+            );
+          })}
+        </div>
+        <div className="calendar-bottom">
+          <button type="button" onClick={() => onSelect("")}>
+            Любая дата
+          </button>
+          <button type="button" onClick={onDismiss}>
+            Назад
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -253,7 +278,8 @@ export function RequestFiltersPopup({
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        onClose();
+        if (openDropdown) setOpenDropdown(null);
+        else onClose();
       }
     };
 
@@ -262,7 +288,7 @@ export function RequestFiltersPopup({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose]);
+  }, [onClose, openDropdown]);
 
   return (
     <div className="request-filters-overlay" onClick={onClose}>
@@ -348,6 +374,7 @@ export function RequestFiltersPopup({
 
             {openDropdown === "date" && (
               <Calendar
+                onDismiss={() => setOpenDropdown(null)}
                 value={filters.date}
                 onSelect={(value) => {
                   updateFilter("date", value);
@@ -359,16 +386,6 @@ export function RequestFiltersPopup({
         </div>
 
         <div className="request-filters-actions">
-          <button
-            type="button"
-            className="request-filters-reset"
-            onClick={() => {
-              onChange({ form: "", direction: "", date: "" });
-              onClose();
-            }}
-          >
-            Сбросить
-          </button>
           <button
             type="button"
             className="request-filters-apply"

@@ -1,177 +1,236 @@
 import { AdminHeader } from "../../components/AdminHeader/AdminHeader";
-import { useRef, useState, type FormEvent } from "react";
+import { useState, useRef, type FormEvent } from "react";
 import { useAccount, useData } from "../../adminData";
+import { admin } from "../../api";
 import { Navigate } from "react-router-dom";
 import { Back, Close } from "../../components/DeskControls";
 import person from "../../../public/Assets/Common-profile.svg";
-import add from "../../../public/Assets/Common-Add-Dark.svg";
-import arrow from "../../../public/Assets/Common-Right-Arrow.svg";
+import chief from "../../assets/Chief.svg";
 import "./AdminList.css";
 
 type User = { userId: string; email: string; username: string; role: string };
-type Draft = { email: string; canManageAdmins: boolean };
 export default function AdminList() {
-  const { role, mail } = useAccount();
-  return role.includes("SuperAdmin") ? (
-    <Directory owner={mail} />
+  return useAccount().role.includes("SuperAdmin") ? (
+    <Directory />
   ) : (
     <Navigate replace to="/admin/home" />
   );
 }
-function Directory({ owner }: { owner: string }) {
-  const { data, pending } = useData<User[]>("/users");
+
+function Directory() {
+  const { data, pending, reload } = useData<User[]>("/users");
   const [filter, search] = useState("");
   const [adding, show] = useState(false);
-  const [error, setError] = useState("");
-  const notice = useRef<HTMLDialogElement>(null);
-  const key = "admin-drafts:" + owner;
-  const [drafts, setDrafts] = useState<Draft[]>(() =>
-    JSON.parse(sessionStorage.getItem(key) ?? "[]"),
-  );
-  const chiefKey = "chief-draft:" + owner;
-  const [chief, setChief] = useState(
-    () => sessionStorage.getItem(chiefKey) ?? owner,
-  );
-  function transfer(email: string) {
-    sessionStorage.setItem(chiefKey, email);
-    setChief(email);
-    notice.current?.showModal();
-  }
-  const list = [
-    ...(data ?? []).map((u) => ({
-      email: u.email,
-      name: u.username === u.email ? u.email.split("@")[0] : u.username,
-      draft: false,
-    })),
-    ...drafts.map((d) => ({
-      email: d.email,
-      name: d.email.split("@")[0],
-      draft: true,
-    })),
-  ];
-  const visible = list.filter((u) =>
-    (u.name + " " + u.email)
-      .toLowerCase()
-      .includes(filter.trim().toLowerCase()),
-  );
-  function save(next: Draft[]) {
-    sessionStorage.setItem(key, JSON.stringify(next));
-    setDrafts(next);
+  const [busy, lock] = useState(false);
+  const [error, fail] = useState("");
+  const [choice, choose] = useState<{ user: User; transfer: boolean }>();
+  const [done, finish] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  async function perform(action: () => Promise<void>) {
+    if (busy) return;
+    lock(true);
+    fail("");
+    try {
+      await action();
+    } catch (e) {
+      fail((e as Error).message);
+    } finally {
+      lock(false);
+    }
   }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fields = new FormData(e.currentTarget);
-    const email = String(fields.get("email")).trim().toLowerCase();
-    if (list.some((x) => x.email.toLowerCase() === email)) {
-      setError("Этот адрес уже добавлен");
-      return;
-    }
-    const canManageAdmins = fields.has("canManageAdmins");
-    save([
-      ...drafts.map((d) =>
-        canManageAdmins ? { ...d, canManageAdmins: false } : d,
-      ),
-      { email, canManageAdmins },
-    ]);
-    show(false);
-    search("");
-    if (canManageAdmins) transfer(email);
+    void perform(async () => {
+      await admin("/users/local", "POST", {
+        email: String(fields.get("email")).trim(),
+        password: fields.get("password"),
+      });
+      show(false);
+      search("");
+      reload();
+    });
   }
+  function confirm(user: User, transfer: boolean) {
+    fail("");
+    choose({ user, transfer });
+    dialog.current?.showModal();
+  }
+  function apply() {
+    if (!choice) return;
+    void perform(async () => {
+      const path = "/users/" + choice.user.userId;
+      if (choice.transfer) {
+        await admin(path + "/transfer", "POST");
+        finish(true);
+      } else {
+        await admin(path, "DELETE");
+        dialog.current?.close();
+        reload();
+      }
+    });
+  }
+  const visible = data?.filter((u) =>
+    (u.username + " " + u.email)
+      .toLowerCase()
+      .includes(filter.trim().toLowerCase()),
+  );
   return (
     <main className="admin-users desk">
-      <AdminHeader onSearch={search} />
-      <section className="desk-stack">
-        <Back to="/admin/home" />
-        <div className="desk-line">
-          <h1>Администраторы</h1>
-          <button
-            className="desk-btn accent add-admin"
-            aria-expanded={adding}
-            onClick={() => {
-              show(!adding);
-              setError("");
-            }}
-          >
-            <img src={add} alt="" />
-            добавить администратора
-          </button>
-        </div>
-        {adding && (
-          <form className="invite-panel" onSubmit={submit}>
-            <img src={person} alt="" />
-            <div>
-              <label>
-                E-mail
-                <input
-                  type="email"
-                  name="email"
-                  autoFocus
-                  required
-                  maxLength={256}
-                  placeholder="Почта нового администратора"
-                />
-              </label>
-              <label>
-                <input type="checkbox" name="canManageAdmins" />
-                может редактировать администраторов
-              </label>
+      {!done && (
+        <>
+          <AdminHeader onSearch={search} />
+          <section className="desk-stack">
+            <Back to="/admin/home" />
+            <div className="desk-line">
+              <h1>Администраторы</h1>
+              <button
+                className="desk-btn accent add-admin"
+                disabled={busy}
+                aria-expanded={adding}
+                onClick={() => {
+                  show(!adding);
+                  fail("");
+                }}
+              >
+                добавить администратора
+              </button>
+            </div>
+            {adding && (
+              <form className="invite-panel" onSubmit={submit}>
+                <img src={person} alt="" />
+                <div>
+                  <label>
+                    E-mail
+                    <input
+                      type="email"
+                      name="email"
+                      autoComplete="off"
+                      required
+                      maxLength={256}
+                      placeholder="Почта нового администратора"
+                    />
+                  </label>
+                  <label>
+                    Пароль
+                    <input
+                      type="password"
+                      autoComplete="new-password"
+                      name="password"
+                      required
+                      minLength={8}
+                      placeholder="Пароль для входа"
+                    />
+                  </label>
+                  <small>
+                    Локальный MVP. Минимум 8 символов, строчная и заглавная
+                    латинские буквы и цифра. Приглашение не отправляется.
+                  </small>
+                  <div>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => show(false)}
+                    >
+                      Отмена
+                    </button>
+                    <button type="submit" disabled={!data || busy}>
+                      Добавить
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
+            {error && !choice && <p role="alert">{error}</p>}
+            <div className="admin-users-grid">
+              {visible?.map((u) => {
+                const main = u.role.includes("SuperAdmin");
+                return (
+                  <article key={u.userId}>
+                    <img src={main ? chief : person} alt="" />
+                    <div>
+                      <h2>
+                        {main ? "Главный администратор" : "Администратор"}
+                      </h2>
+                      <p>{u.email}</p>
+                      {!main && (
+                        <div className="desk-line">
+                          <button
+                            className="desk-btn"
+                            disabled={busy}
+                            onClick={() => confirm(u, true)}
+                          >
+                            передать права
+                          </button>
+                          <button
+                            className="desk-btn desk-danger"
+                            disabled={busy}
+                            onClick={() => confirm(u, false)}
+                          >
+                            удалить
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            {!data
+              ? pending
+              : !visible?.length && <p>Администраторы не найдены</p>}
+          </section>
+        </>
+      )}
+      <dialog
+        ref={dialog}
+        className="desk-dialog"
+        onCancel={(e) => {
+          if (busy) e.preventDefault();
+        }}
+        onClose={() => {
+          choose(undefined);
+          fail("");
+          if (done) location.replace(import.meta.env.BASE_URL + "admin/home");
+        }}
+      >
+        <form method="dialog">
+          {!busy && <Close />}
+          {done ? (
+            <>
+              <h3>Права выданы</h3>
+              <p>Главный администратор — {choice?.user.email}</p>
+              <button className="desk-btn">На главную</button>
+            </>
+          ) : (
+            <>
+              <h3>
+                {choice?.transfer
+                  ? "Передать права?"
+                  : "Удалить администратора?"}
+              </h3>
+              <p>{choice?.user.email}</p>
+              <p>
+                {choice?.transfer
+                  ? "Вы потеряете доступ к управлению администраторами."
+                  : "Администратор потеряет доступ к кабинету. История сохранится."}
+              </p>
               {error && <p role="alert">{error}</p>}
-              <div>
-                <button type="button" onClick={() => show(false)}>
+              <div className="delete-actions">
+                <button
+                  type="button"
+                  className="desk-btn desk-danger"
+                  disabled={busy}
+                  onClick={apply}
+                >
+                  {choice?.transfer ? "Передать" : "Удалить"}
+                </button>
+                <button className="desk-btn" disabled={busy}>
                   Отмена
                 </button>
-                <button type="submit" disabled={!data}>
-                  Добавить
-                  <img src={arrow} alt="" />
-                </button>
               </div>
-            </div>
-          </form>
-        )}
-        <div className="admin-users-grid">
-          {visible.map((u) => (
-            <article key={u.email}>
-              <img src={person} alt="" />
-              <div>
-                <div className="desk-line">
-                  <h2>{u.name}</h2>
-                  <strong>
-                    {u.email === chief ? "главный" : u.draft ? "черновик" : ""}
-                  </strong>
-                </div>
-                <p>{u.email}</p>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={u.email === chief}
-                    disabled={u.email === chief}
-                    onChange={() => {
-                      save(
-                        drafts.map((d) => ({
-                          ...d,
-                          canManageAdmins: d.email === u.email,
-                        })),
-                      );
-                      transfer(u.email);
-                    }}
-                  />
-                  может редактировать администраторов
-                </label>
-              </div>
-            </article>
-          ))}
-        </div>
-        {!data ? pending : !visible.length && <p>Администраторы не найдены</p>}
-        <small>
-          Демо · добавление и права проверяются локально. Приглашения не
-          отправляются.
-        </small>
-      </section>
-      <dialog className="desk-dialog" ref={notice}>
-        <form method="dialog">
-          <Close />
-          <h3>Права выданы</h3>
-          <small>Демо · права переданы новому главному администратору</small>
+            </>
+          )}
         </form>
       </dialog>
     </main>

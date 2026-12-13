@@ -1,3 +1,4 @@
+import Chief from "../../assets/Chief.svg?react";
 import { Publish } from "../../components/DeskControls";
 import { logout } from "../../api";
 import { useAccount } from "../../adminData";
@@ -22,12 +23,17 @@ function ArrowIcon() {
 
 export default function AdminHome() {
   const { mail: email, role } = useAccount();
+  const Icon = role.includes("SuperAdmin") ? Chief : Profile;
   const navigate = useNavigate();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
 
   return (
     <main className="admin-page">
-      <img className="admin-page-background" src={Background} alt="background"/>
+      <img
+        className="admin-page-background"
+        src={Background}
+        alt="background"
+      />
 
       <header className="admin-home-header">
         <Link to="/admin/home" className="admin-logo" aria-label="Главная">
@@ -43,13 +49,16 @@ export default function AdminHome() {
               aria-expanded={isProfileMenuOpen}
               aria-haspopup="true"
             >
-              <Profile className="admin-profile-icon" aria-label="profile" />
+              <Icon className="admin-profile-icon" aria-label="profile" />
               <span title={email}>{email}</span>
             </button>
 
             {isProfileMenuOpen && (
               <div className="admin-profile-dropdown">
-                <Link to="/admin/me" onClick={() => setIsProfileMenuOpen(false)}>
+                <Link
+                  to="/admin/me"
+                  onClick={() => setIsProfileMenuOpen(false)}
+                >
                   Профиль
                 </Link>
 
